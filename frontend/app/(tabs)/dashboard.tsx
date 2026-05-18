@@ -31,6 +31,19 @@ export default function DashboardScreen() {
 
   const urgentAlerts = alerts.filter(a => a.severity === 'high').slice(0, 3);
 
+  const totalProgress = Math.round(
+    ((dailyTarget.visits.current / dailyTarget.visits.target) +
+    (dailyTarget.orders.current / dailyTarget.orders.target) +
+    (dailyTarget.revenue.current / dailyTarget.revenue.target)) / 3 * 100
+  );
+
+  const getRank = () => {
+    if (totalProgress >= 80) return { label: t('starPerformer'), icon: 'star', color: '#F59E0B' };
+    if (totalProgress >= 50) return { label: t('rank') + ' A', icon: 'trending-up', color: '#4ADE80' };
+    return { label: t('rank') + ' B', icon: 'arrow-up', color: '#3B82F6' };
+  };
+  const rank = getRank();
+
   return (
     <ScrollView
       style={[styles.container, isDark ? styles.darkBg : styles.lightBg]}
@@ -49,6 +62,31 @@ export default function DashboardScreen() {
         </View>
         <View style={[styles.avatarCircle, { backgroundColor: '#4ADE80' }]}>
           <Text style={styles.avatarText}>RK</Text>
+        </View>
+      </View>
+
+      {/* Gamification Row */}
+      <View style={styles.gamificationRow}>
+        <View style={[styles.gamificationCard, isDark ? styles.cardDark : styles.cardLight]}>
+          <Ionicons name="flame" size={20} color="#F59E0B" />
+          <Text style={[styles.gamificationValue, isDark ? styles.textLight : styles.textDark]}>12</Text>
+          <Text style={[styles.gamificationLabel, isDark ? styles.subtitleLight : styles.subtitleDark]}>
+            {t('streak')}
+          </Text>
+        </View>
+        <View style={[styles.gamificationCard, isDark ? styles.cardDark : styles.cardLight]}>
+          <Ionicons name={rank.icon as any} size={20} color={rank.color} />
+          <Text style={[styles.gamificationValue, { color: rank.color }]}>{totalProgress}%</Text>
+          <Text style={[styles.gamificationLabel, isDark ? styles.subtitleLight : styles.subtitleDark]}>
+            {rank.label}
+          </Text>
+        </View>
+        <View style={[styles.gamificationCard, isDark ? styles.cardDark : styles.cardLight]}>
+          <Ionicons name="trophy" size={20} color="#8B5CF6" />
+          <Text style={[styles.gamificationValue, isDark ? styles.textLight : styles.textDark]}>#3</Text>
+          <Text style={[styles.gamificationLabel, isDark ? styles.subtitleLight : styles.subtitleDark]}>
+            {t('rank')}
+          </Text>
         </View>
       </View>
 
@@ -250,6 +288,26 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     gap: 10,
     marginBottom: 12,
+  },
+  gamificationRow: {
+    flexDirection: 'row',
+    gap: 10,
+    marginBottom: 12,
+  },
+  gamificationCard: {
+    flex: 1,
+    alignItems: 'center',
+    padding: 12,
+    borderRadius: 12,
+    gap: 4,
+  },
+  gamificationValue: {
+    fontSize: 18,
+    fontWeight: '700',
+  },
+  gamificationLabel: {
+    fontSize: 9,
+    textAlign: 'center',
   },
   toggleCard: {
     flex: 1,

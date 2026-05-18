@@ -5,7 +5,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useGlobal } from '../src/context/GlobalContext';
 
 export default function SyncingScreen() {
-  const { t, sunlightMode, setIsAuthenticated } = useGlobal();
+  const { t, language, sunlightMode, setIsAuthenticated } = useGlobal();
   const [progress, setProgress] = useState(0);
   const [stage, setStage] = useState(0);
   const isDark = !sunlightMode;
@@ -63,7 +63,7 @@ export default function SyncingScreen() {
         </View>
 
         <Text style={[styles.stageText, isDark ? styles.subtitleLight : styles.subtitleDark]}>
-          {currentStage.en}
+          {language === 'hi' ? currentStage.hi : currentStage.en}
         </Text>
       </View>
 
@@ -84,7 +84,7 @@ export default function SyncingScreen() {
               styles.stageLabel,
               i <= stage ? styles.stageLabelActive : (isDark ? styles.subtitleLight : styles.subtitleDark)
             ]}>
-              {s.en}
+              {language === 'hi' ? s.hi : s.en}
             </Text>
           </View>
         ))}

@@ -52,7 +52,7 @@ export default function LoginScreen() {
         </View>
 
         <View style={styles.form}>
-          <View style={styles.inputContainer}>
+          <View style={[styles.inputContainer, isDark ? styles.inputContainerDark : styles.inputContainerLight]}>
             <Ionicons name="mail-outline" size={18} color={isDark ? 'rgba(255,255,255,0.5)' : 'rgba(0,0,0,0.4)'} />
             <TextInput
               style={[styles.input, isDark ? styles.inputDark : styles.inputLight]}
@@ -65,7 +65,7 @@ export default function LoginScreen() {
             />
           </View>
 
-          <View style={styles.inputContainer}>
+          <View style={[styles.inputContainer, isDark ? styles.inputContainerDark : styles.inputContainerLight]}>
             <Ionicons name="lock-closed-outline" size={18} color={isDark ? 'rgba(255,255,255,0.5)' : 'rgba(0,0,0,0.4)'} />
             <TextInput
               style={[styles.input, isDark ? styles.inputDark : styles.inputLight]}
@@ -174,11 +174,16 @@ const styles = StyleSheet.create({
   inputContainer: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: 'rgba(255, 255, 255, 0.08)',
     borderRadius: 12,
     paddingHorizontal: 14,
     height: 50,
     gap: 10,
+  },
+  inputContainerDark: {
+    backgroundColor: 'rgba(255, 255, 255, 0.08)',
+  },
+  inputContainerLight: {
+    backgroundColor: 'rgba(10, 22, 40, 0.06)',
   },
   input: {
     flex: 1,

@@ -43,7 +43,13 @@ export default function VisitLogScreen() {
   const handleSubmit = () => {
     if (!entity) return;
 
-    markVisitComplete(entity.id);
+    markVisitComplete(entity.id, {
+      orderPlaced,
+      demoGiven,
+      followUpRequired,
+      shopClosed,
+      competitorNotes,
+    });
 
     Alert.alert(
       language === 'hi' ? 'सफल' : 'Success',

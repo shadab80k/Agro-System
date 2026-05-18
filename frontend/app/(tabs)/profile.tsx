@@ -1,12 +1,18 @@
-import React from 'react';
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity } from 'react-native';
+import React, { useState } from 'react';
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Switch, Modal, FlatList } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
-import { useGlobal } from '../../src/context/GlobalContext';
+import { useGlobal, Product } from '../../src/context/GlobalContext';
 
 export default function ProfileScreen() {
-  const { t, language, sunlightMode, setSunlightMode, setLanguage, logout } = useGlobal();
+  const {
+    t, language, sunlightMode, setSunlightMode, setLanguage,
+    batterySaverMode, setBatterySaverMode,
+    logout, isOffline, setIsOffline, products,
+  } = useGlobal();
   const isDark = !sunlightMode;
+  const [catalogVisible, setCatalogVisible] = useState(false);
+  const [settingsVisible, setSettingsVisible] = useState(false);
 
   const handleLogout = () => {
     logout();
@@ -19,7 +25,7 @@ export default function ProfileScreen() {
     </View>
   );
 
-  const MenuItem = ({ icon, label, onPress, danger }: { icon: string; label: string; onPress: () => void; danger?: boolean }) => (
+  const MenuItem = ({ icon, label, onPress, danger, badge }: { icon: string; label: string; onPress: () => void; danger?: boolean; badge?: string }) => (
     <TouchableOpacity
       style={[styles.menuItem, isDark ? styles.cardDark : styles.cardLight]}
       onPress={onPress}
@@ -31,9 +37,66 @@ export default function ProfileScreen() {
       <Text style={[styles.menuLabel, isDark ? styles.textLight : styles.textDark, danger && { color: '#EF4444' }]}>
         {label}
       </Text>
+      {badge && (
+        <View style={styles.badgeContainer}>
+          <Ionicons name="cloud-offline" size={10} color="#4ADE80" />
+          <Text style={styles.badgeText}>{badge}</Text>
+        </View>
+      )}
       <Ionicons name="chevron-forward" size={18} color={isDark ? 'rgba(255,255,255,0.3)' : 'rgba(0,0,0,0.3)'} />
     </TouchableOpacity>
   );
+
+  const getCategoryColor = (category: string) => {
+    switch (category) {
+      case 'Insecticide': return '#EF4444';
+      case 'Fungicide': return '#3B82F6';
+      case 'Seed Treatment': return '#F59E0B';
+      case 'Herbicide': return '#4ADE80';
+      default: return '#6B7280';
+    }
+  };
+
+  const renderProduct = ({ item }: { item: Product }) => {
+    const name = language === 'hi' ? item.nameHi : item.name;
+    const desc = language === 'hi' ? item.descriptionHi : item.description;
+    const cat = language === 'hi' ? item.categoryHi : item.category;
+    const catColor = getCategoryColor(item.category);
+
+    return (
+      <View style={[styles.productCard, isDark ? styles.cardDark : styles.cardLight]}>
+        <View style={styles.productHeader}>
+          <View style={[styles.productIcon, { backgroundColor: `${catColor}20` }]}>
+            <Ionicons name="cube" size={18} color={catColor} />
+          </View>
+          <View style={styles.productInfo}>
+            <Text style={[styles.productName, isDark ? styles.textLight : styles.textDark]}>{name}</Text>
+            <View style={styles.productMeta}>
+              <View style={[styles.categoryBadge, { backgroundColor: `${catColor}20` }]}>
+                <Text style={[styles.categoryText, { color: catColor }]}>{cat}</Text>
+              </View>
+              <Text style={[styles.productPrice, { color: '#4ADE80' }]}>{item.price}</Text>
+            </View>
+          </View>
+        </View>
+        <Text style={[styles.productDesc, isDark ? styles.subtitleLight : styles.subtitleDark]}>{desc}</Text>
+        <View style={styles.productFooter}>
+          <View style={[styles.stockBadge, { backgroundColor: item.inStock ? 'rgba(74,222,128,0.15)' : 'rgba(239,68,68,0.15)' }]}>
+            <View style={[styles.stockDot, { backgroundColor: item.inStock ? '#4ADE80' : '#EF4444' }]} />
+            <Text style={{ color: item.inStock ? '#4ADE80' : '#EF4444', fontSize: 10, fontWeight: '600' }}>
+              {item.inStock ? t('inStock') : t('outOfStock')}
+            </Text>
+          </View>
+          {item.offlineAvailable && (
+            <View style={styles.offlineBadge}>
+              <Ionicons name="cloud-offline" size={10} color="#3B82F6" />
+              <Text style={styles.offlineBadgeText}>{t('offlineAvailable')}</Text>
+            </View>
+          )}
+        </View>
+      </View>
+    );
+  };
 
   return (
     <ScrollView
@@ -101,19 +164,32 @@ export default function ProfileScreen() {
         <MenuItem
           icon="book"
           label={t('productCatalog')}
-          onPress={() => {}}
+          onPress={() => setCatalogVisible(true)}
+          badge={t('offlineAvailable')}
         />
-        <View style={styles.offlineTag}>
-          <Ionicons name="cloud-offline" size={10} color="#4ADE80" />
-          <Text style={styles.offlineText}>{t('offlineAvailable')}</Text>
-        </View>
       </View>
 
       <View style={styles.menuSection}>
         <MenuItem
           icon="settings"
           label={t('settings')}
-          onPress={() => {}}
+          onPress={() => setSettingsVisible(true)}
+        />
+      </View>
+
+      {/* Offline Simulator */}
+      <View style={[styles.themeToggle, isDark ? styles.cardDark : styles.cardLight]}>
+        <View style={styles.themeInfo}>
+          <Ionicons name="cloud-offline" size={18} color="#EF4444" />
+          <Text style={[styles.themeLabel, isDark ? styles.textLight : styles.textDark]}>
+            Simulate Offline Mode
+          </Text>
+        </View>
+        <Switch
+          value={isOffline}
+          onValueChange={setIsOffline}
+          trackColor={{ false: isDark ? 'rgba(255,255,255,0.2)' : 'rgba(0,0,0,0.15)', true: '#EF4444' }}
+          thumbColor="#FFFFFF"
         />
       </View>
 
@@ -127,7 +203,7 @@ export default function ProfileScreen() {
             style={[styles.langBtn, language === 'en' && styles.langBtnActive]}
             onPress={() => setLanguage('en')}
           >
-            <Text style={[styles.langBtnText, language === 'en' && styles.langBtnTextActive]}>
+            <Text style={[styles.langBtnText, language === 'en' ? styles.langBtnTextActive : (isDark ? styles.langBtnTextDark : styles.langBtnTextLight)]}>
               EN
             </Text>
           </TouchableOpacity>
@@ -135,7 +211,7 @@ export default function ProfileScreen() {
             style={[styles.langBtn, language === 'hi' && styles.langBtnActive]}
             onPress={() => setLanguage('hi')}
           >
-            <Text style={[styles.langBtnText, language === 'hi' && styles.langBtnTextActive]}>
+            <Text style={[styles.langBtnText, language === 'hi' ? styles.langBtnTextActive : (isDark ? styles.langBtnTextDark : styles.langBtnTextLight)]}>
               हि
             </Text>
           </TouchableOpacity>
@@ -150,12 +226,12 @@ export default function ProfileScreen() {
             {t('sunlightMode')}
           </Text>
         </View>
-        <TouchableOpacity
-          style={[styles.themeBtn, sunlightMode && styles.themeBtnActive]}
-          onPress={() => setSunlightMode(!sunlightMode)}
-        >
-          <View style={[styles.themeIndicator, sunlightMode && styles.themeIndicatorActive]} />
-        </TouchableOpacity>
+        <Switch
+          value={sunlightMode}
+          onValueChange={setSunlightMode}
+          trackColor={{ false: isDark ? 'rgba(255,255,255,0.2)' : 'rgba(0,0,0,0.15)', true: '#4ADE80' }}
+          thumbColor="#FFFFFF"
+        />
       </View>
 
       <View style={styles.menuSection}>
@@ -166,6 +242,143 @@ export default function ProfileScreen() {
           danger
         />
       </View>
+
+      {/* ==================== PRODUCT CATALOG MODAL ==================== */}
+      <Modal visible={catalogVisible} animationType="slide" presentationStyle="pageSheet">
+        <View style={[styles.modalContainer, isDark ? styles.darkBg : styles.lightBg]}>
+          <View style={[styles.modalHeader, { backgroundColor: isDark ? '#0F1D32' : '#FFFFFF' }]}>
+            <TouchableOpacity onPress={() => setCatalogVisible(false)}>
+              <Ionicons name="close" size={24} color={isDark ? '#FFFFFF' : '#0A1628'} />
+            </TouchableOpacity>
+            <Text style={[styles.modalTitle, isDark ? styles.textLight : styles.textDark]}>
+              {t('productCatalogTitle')}
+            </Text>
+            <View style={{ width: 24 }} />
+          </View>
+
+          <FlatList
+            data={products}
+            renderItem={renderProduct}
+            keyExtractor={(item) => item.id}
+            contentContainerStyle={styles.modalContent}
+            showsVerticalScrollIndicator={false}
+          />
+        </View>
+      </Modal>
+
+      {/* ==================== SETTINGS MODAL ==================== */}
+      <Modal visible={settingsVisible} animationType="slide" presentationStyle="pageSheet">
+        <View style={[styles.modalContainer, isDark ? styles.darkBg : styles.lightBg]}>
+          <View style={[styles.modalHeader, { backgroundColor: isDark ? '#0F1D32' : '#FFFFFF' }]}>
+            <TouchableOpacity onPress={() => setSettingsVisible(false)}>
+              <Ionicons name="close" size={24} color={isDark ? '#FFFFFF' : '#0A1628'} />
+            </TouchableOpacity>
+            <Text style={[styles.modalTitle, isDark ? styles.textLight : styles.textDark]}>
+              {t('settings')}
+            </Text>
+            <View style={{ width: 24 }} />
+          </View>
+
+          <ScrollView contentContainerStyle={styles.modalContent} showsVerticalScrollIndicator={false}>
+            {/* Display Settings */}
+            <Text style={[styles.settingsGroupTitle, isDark ? styles.subtitleLight : styles.subtitleDark]}>
+              {t('displaySettings')}
+            </Text>
+            <View style={[styles.settingsCard, isDark ? styles.cardDark : styles.cardLight]}>
+              <View style={styles.settingsRow}>
+                <View style={styles.settingsRowLeft}>
+                  <Ionicons name="sunny" size={18} color="#F59E0B" />
+                  <Text style={[styles.settingsLabel, isDark ? styles.textLight : styles.textDark]}>
+                    {t('sunlightMode')}
+                  </Text>
+                </View>
+                <Switch
+                  value={sunlightMode}
+                  onValueChange={setSunlightMode}
+                  trackColor={{ false: isDark ? 'rgba(255,255,255,0.2)' : 'rgba(0,0,0,0.15)', true: '#4ADE80' }}
+                  thumbColor="#FFFFFF"
+                />
+              </View>
+              <View style={styles.settingsDivider} />
+              <View style={styles.settingsRow}>
+                <View style={styles.settingsRowLeft}>
+                  <Ionicons name="battery-half" size={18} color="#EF4444" />
+                  <Text style={[styles.settingsLabel, isDark ? styles.textLight : styles.textDark]}>
+                    {t('batterySaver')}
+                  </Text>
+                </View>
+                <Switch
+                  value={batterySaverMode}
+                  onValueChange={setBatterySaverMode}
+                  trackColor={{ false: isDark ? 'rgba(255,255,255,0.2)' : 'rgba(0,0,0,0.15)', true: '#EF4444' }}
+                  thumbColor="#FFFFFF"
+                />
+              </View>
+            </View>
+
+            {/* Language Settings */}
+            <Text style={[styles.settingsGroupTitle, isDark ? styles.subtitleLight : styles.subtitleDark]}>
+              {t('selectLanguage')}
+            </Text>
+            <View style={[styles.settingsCard, isDark ? styles.cardDark : styles.cardLight]}>
+              <TouchableOpacity
+                style={[styles.langOptionRow, language === 'en' && styles.langOptionActive]}
+                onPress={() => setLanguage('en')}
+              >
+                <Text style={[styles.langOptionText, isDark ? styles.textLight : styles.textDark]}>
+                  English
+                </Text>
+                {language === 'en' && <Ionicons name="checkmark-circle" size={20} color="#4ADE80" />}
+              </TouchableOpacity>
+              <View style={styles.settingsDivider} />
+              <TouchableOpacity
+                style={[styles.langOptionRow, language === 'hi' && styles.langOptionActive]}
+                onPress={() => setLanguage('hi')}
+              >
+                <Text style={[styles.langOptionText, isDark ? styles.textLight : styles.textDark]}>
+                  हिंदी
+                </Text>
+                {language === 'hi' && <Ionicons name="checkmark-circle" size={20} color="#4ADE80" />}
+              </TouchableOpacity>
+            </View>
+
+            {/* General Settings */}
+            <Text style={[styles.settingsGroupTitle, isDark ? styles.subtitleLight : styles.subtitleDark]}>
+              {t('general')}
+            </Text>
+            <View style={[styles.settingsCard, isDark ? styles.cardDark : styles.cardLight]}>
+              <View style={styles.settingsRow}>
+                <View style={styles.settingsRowLeft}>
+                  <Ionicons name="cloud-offline" size={18} color="#F59E0B" />
+                  <Text style={[styles.settingsLabel, isDark ? styles.textLight : styles.textDark]}>
+                    Simulate Offline
+                  </Text>
+                </View>
+                <Switch
+                  value={isOffline}
+                  onValueChange={setIsOffline}
+                  trackColor={{ false: isDark ? 'rgba(255,255,255,0.2)' : 'rgba(0,0,0,0.15)', true: '#F59E0B' }}
+                  thumbColor="#FFFFFF"
+                />
+              </View>
+              <View style={styles.settingsDivider} />
+              <View style={styles.settingsRow}>
+                <View style={styles.settingsRowLeft}>
+                  <Ionicons name="notifications" size={18} color="#3B82F6" />
+                  <Text style={[styles.settingsLabel, isDark ? styles.textLight : styles.textDark]}>
+                    {t('notifications')}
+                  </Text>
+                </View>
+                <Switch
+                  value={true}
+                  trackColor={{ false: isDark ? 'rgba(255,255,255,0.2)' : 'rgba(0,0,0,0.15)', true: '#4ADE80' }}
+                  thumbColor="#FFFFFF"
+                />
+              </View>
+            </View>
+          </ScrollView>
+        </View>
+      </Modal>
     </ScrollView>
   );
 }
@@ -297,7 +510,6 @@ const styles = StyleSheet.create({
   },
   menuSection: {
     marginBottom: 8,
-    position: 'relative',
   },
   menuItem: {
     flexDirection: 'row',
@@ -318,10 +530,7 @@ const styles = StyleSheet.create({
     fontWeight: '500',
     marginLeft: 12,
   },
-  offlineTag: {
-    position: 'absolute',
-    right: 40,
-    top: 18,
+  badgeContainer: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 3,
@@ -329,8 +538,9 @@ const styles = StyleSheet.create({
     paddingHorizontal: 6,
     paddingVertical: 2,
     borderRadius: 4,
+    marginRight: 8,
   },
-  offlineText: {
+  badgeText: {
     color: '#4ADE80',
     fontSize: 8,
     fontWeight: '500',
@@ -363,10 +573,15 @@ const styles = StyleSheet.create({
   langBtnText: {
     fontSize: 12,
     fontWeight: '600',
-    color: 'rgba(255,255,255,0.6)',
   },
   langBtnTextActive: {
     color: '#0A1628',
+  },
+  langBtnTextDark: {
+    color: 'rgba(255,255,255,0.6)',
+  },
+  langBtnTextLight: {
+    color: 'rgba(10,22,40,0.5)',
   },
   themeToggle: {
     flexDirection: 'row',
@@ -385,24 +600,154 @@ const styles = StyleSheet.create({
     fontSize: 14,
     fontWeight: '500',
   },
-  themeBtn: {
-    width: 44,
-    height: 24,
+  // ==================== MODAL STYLES ====================
+  modalContainer: {
+    flex: 1,
+  },
+  modalHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingTop: 56,
+    paddingBottom: 14,
+    paddingHorizontal: 16,
+    borderBottomWidth: 1,
+    borderBottomColor: 'rgba(255,255,255,0.08)',
+  },
+  modalTitle: {
+    fontSize: 16,
+    fontWeight: '600',
+  },
+  modalContent: {
+    padding: 16,
+    paddingBottom: 40,
+  },
+  // ==================== PRODUCT CARD STYLES ====================
+  productCard: {
     borderRadius: 12,
-    backgroundColor: 'rgba(255,255,255,0.2)',
+    padding: 14,
+    marginBottom: 10,
+  },
+  productHeader: {
+    flexDirection: 'row',
+    marginBottom: 8,
+  },
+  productIcon: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    alignItems: 'center',
     justifyContent: 'center',
-    paddingHorizontal: 2,
   },
-  themeBtnActive: {
-    backgroundColor: '#4ADE80',
+  productInfo: {
+    flex: 1,
+    marginLeft: 10,
   },
-  themeIndicator: {
-    width: 20,
-    height: 20,
-    borderRadius: 10,
-    backgroundColor: '#FFFFFF',
+  productName: {
+    fontSize: 14,
+    fontWeight: '600',
+    marginBottom: 4,
   },
-  themeIndicatorActive: {
-    alignSelf: 'flex-end',
+  productMeta: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  categoryBadge: {
+    paddingHorizontal: 6,
+    paddingVertical: 2,
+    borderRadius: 4,
+  },
+  categoryText: {
+    fontSize: 9,
+    fontWeight: '600',
+  },
+  productPrice: {
+    fontSize: 13,
+    fontWeight: '700',
+  },
+  productDesc: {
+    fontSize: 11,
+    lineHeight: 16,
+    marginBottom: 8,
+  },
+  productFooter: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  stockBadge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    borderRadius: 4,
+  },
+  stockDot: {
+    width: 6,
+    height: 6,
+    borderRadius: 3,
+  },
+  offlineBadge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 3,
+    backgroundColor: 'rgba(59,130,246,0.1)',
+    paddingHorizontal: 6,
+    paddingVertical: 2,
+    borderRadius: 4,
+  },
+  offlineBadgeText: {
+    color: '#3B82F6',
+    fontSize: 8,
+    fontWeight: '500',
+  },
+  // ==================== SETTINGS STYLES ====================
+  settingsGroupTitle: {
+    fontSize: 11,
+    fontWeight: '600',
+    textTransform: 'uppercase',
+    letterSpacing: 1,
+    marginBottom: 8,
+    marginTop: 4,
+  },
+  settingsCard: {
+    borderRadius: 12,
+    marginBottom: 16,
+    overflow: 'hidden',
+  },
+  settingsRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    padding: 14,
+  },
+  settingsRowLeft: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+  },
+  settingsLabel: {
+    fontSize: 14,
+    fontWeight: '500',
+  },
+  settingsDivider: {
+    height: 1,
+    backgroundColor: 'rgba(255,255,255,0.06)',
+    marginHorizontal: 14,
+  },
+  langOptionRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    padding: 14,
+  },
+  langOptionActive: {
+    backgroundColor: 'rgba(74,222,128,0.06)',
+  },
+  langOptionText: {
+    fontSize: 14,
+    fontWeight: '500',
   },
 });

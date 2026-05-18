@@ -80,7 +80,7 @@ export default function AlertsScreen() {
           <View style={styles.actionRow}>
             <View style={styles.linkedEntity}>
               <Ionicons name="link" size={12} color="#4ADE80" />
-              <Text style={styles.linkedText}>{t('viewAll')}</Text>
+              <Text style={styles.linkedText}>{t('viewEntity')}</Text>
             </View>
             <Ionicons name="chevron-forward" size={16} color={isDark ? 'rgba(255,255,255,0.4)' : 'rgba(0,0,0,0.4)'} />
           </View>

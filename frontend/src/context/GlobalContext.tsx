@@ -54,6 +54,27 @@ export interface AIRecommendation {
   explainableAIHi: string;
 }
 
+export interface Product {
+  id: string;
+  name: string;
+  nameHi: string;
+  category: string;
+  categoryHi: string;
+  price: string;
+  description: string;
+  descriptionHi: string;
+  inStock: boolean;
+  offlineAvailable: boolean;
+}
+
+export interface VisitOutcome {
+  orderPlaced: boolean;
+  demoGiven: boolean;
+  followUpRequired: boolean;
+  shopClosed: boolean;
+  competitorNotes: string;
+}
+
 export interface DailyTarget {
   visits: { current: number; target: number };
   orders: { current: number; target: number };
@@ -96,9 +117,10 @@ interface GlobalContextType {
   dailyTarget: DailyTarget;
   setDailyTarget: React.Dispatch<React.SetStateAction<DailyTarget>>;
   weather: Weather;
+  products: Product[];
   
   // Actions
-  markVisitComplete: (entityId: string) => void;
+  markVisitComplete: (entityId: string, outcomes?: VisitOutcome) => void;
   getEntityById: (id: string) => Entity | undefined;
   getAIRecommendation: (entity: Entity) => AIRecommendation;
   logout: () => void;
@@ -216,6 +238,25 @@ const translations: Record<Language, Record<string, string>> = {
     success: 'Success',
     acres: 'acres',
     products: 'Products',
+    monthlyVolume: 'Monthly Volume',
+    creditStatus: 'Credit Status',
+    productCatalogTitle: 'Syngenta Product Catalog',
+    insecticide: 'Insecticide',
+    fungicide: 'Fungicide',
+    seedTreatment: 'Seed Treatment',
+    herbicide: 'Herbicide',
+    inStock: 'In Stock',
+    outOfStock: 'Out of Stock',
+    streak: 'Day Streak',
+    rank: 'Rank',
+    starPerformer: 'Star Performer',
+    viewEntity: 'View Entity',
+    batterySaverActive: 'Battery Saver Active',
+    mapsDisabled: 'Maps disabled to save battery',
+    displaySettings: 'Display Settings',
+    notifications: 'Notifications',
+    close: 'Close',
+    general: 'General',
   },
   hi: {
     // Auth
@@ -327,6 +368,25 @@ const translations: Record<Language, Record<string, string>> = {
     success: 'सफल',
     acres: 'एकड़',
     products: 'उत्पाद',
+    monthlyVolume: 'मासिक मात्रा',
+    creditStatus: 'क्रेडिट स्थिति',
+    productCatalogTitle: 'सिंजेंटा उत्पाद कैटलॉग',
+    insecticide: 'कीटनाशक',
+    fungicide: 'फफूंदनाशक',
+    seedTreatment: 'बीज उपचार',
+    herbicide: 'शाकनाशी',
+    inStock: 'स्टॉक में',
+    outOfStock: 'स्टॉक में नहीं',
+    streak: 'दिन की स्ट्रीक',
+    rank: 'रैंक',
+    starPerformer: 'स्टार प्रदर्शक',
+    viewEntity: 'एंटिटी देखें',
+    batterySaverActive: 'बैटरी सेवर सक्रिय',
+    mapsDisabled: 'बैटरी बचाने के लिए मैप अक्षम',
+    displaySettings: 'डिस्प्ले सेटिंग्स',
+    notifications: 'सूचनाएं',
+    close: 'बंद करें',
+    general: 'सामान्य',
   },
 };
 
@@ -541,7 +601,66 @@ const mockDailyTarget: DailyTarget = {
   revenue: { current: 45000, target: 100000 },
 };
 
-// ==================== CONTEXT ====================
+const mockProducts: Product[] = [
+  {
+    id: 'p1', name: 'Ampligo 150ml', nameHi: 'एम्प्लीगो 150ml',
+    category: 'Insecticide', categoryHi: 'कीटनाशक', price: '₹680',
+    description: 'Broad-spectrum insecticide for Fall Armyworm & Bollworm',
+    descriptionHi: 'फॉल आर्मीवर्म और बॉलवर्म नियंत्रण के लिए कीटनाशक',
+    inStock: true, offlineAvailable: true,
+  },
+  {
+    id: 'p2', name: 'Cruiser 600FS', nameHi: 'क्रूजर 600FS',
+    category: 'Seed Treatment', categoryHi: 'बीज उपचार', price: '₹1,250',
+    description: 'Systemic seed treatment for sucking pest protection',
+    descriptionHi: 'रस चूसने वाले कीटों से सुरक्षा के लिए बीज उपचार',
+    inStock: true, offlineAvailable: true,
+  },
+  {
+    id: 'p3', name: 'Amistar Top', nameHi: 'अमिस्टार टॉप',
+    category: 'Fungicide', categoryHi: 'फफूंदनाशक', price: '₹950',
+    description: 'Dual-action fungicide for disease control',
+    descriptionHi: 'रोग नियंत्रण के लिए दोहरी-क्रिया फफूंदनाशक',
+    inStock: true, offlineAvailable: true,
+  },
+  {
+    id: 'p4', name: 'Proclaim 5SG', nameHi: 'प्रोक्लेम 5SG',
+    category: 'Insecticide', categoryHi: 'कीटनाशक', price: '₹520',
+    description: 'Selective insecticide for lepidopteran pests',
+    descriptionHi: 'लेपिडोप्टेरन कीट प्रबंधन के लिए कीटनाशक',
+    inStock: false, offlineAvailable: true,
+  },
+  {
+    id: 'p5', name: 'Score 250EC', nameHi: 'स्कोर 250EC',
+    category: 'Fungicide', categoryHi: 'फफूंदनाशक', price: '₹780',
+    description: 'Systemic fungicide for powdery mildew and rust',
+    descriptionHi: 'पाउडरी मिल्ड्यू और रस्ट नियंत्रण के लिए फफूंदनाशक',
+    inStock: true, offlineAvailable: true,
+  },
+  {
+    id: 'p6', name: 'Alika ZC', nameHi: 'अलिका ZC',
+    category: 'Insecticide', categoryHi: 'कीटनाशक', price: '₹420',
+    description: 'Combination insecticide for multiple pest control in paddy',
+    descriptionHi: 'धान में बहु-कीट नियंत्रण के लिए कीटनाशक',
+    inStock: true, offlineAvailable: false,
+  },
+  {
+    id: 'p7', name: 'Actara 25WG', nameHi: 'एक्टारा 25WG',
+    category: 'Insecticide', categoryHi: 'कीटनाशक', price: '₹340',
+    description: 'Systemic insecticide for whitefly and jassid control',
+    descriptionHi: 'सफेद मक्खी और जैसिड नियंत्रण के लिए कीटनाशक',
+    inStock: true, offlineAvailable: true,
+  },
+  {
+    id: 'p8', name: 'Dynamo', nameHi: 'डायनमो',
+    category: 'Herbicide', categoryHi: 'शाकनाशी', price: '₹560',
+    description: 'Pre-emergence herbicide for weed management',
+    descriptionHi: 'खरपतवार प्रबंधन के लिए शाकनाशी',
+    inStock: true, offlineAvailable: true,
+  },
+];
+
+// ==================== CONTEXT ==
 const GlobalContext = createContext<GlobalContextType | undefined>(undefined);
 
 export const GlobalProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
@@ -560,14 +679,15 @@ export const GlobalProvider: React.FC<{ children: ReactNode }> = ({ children }) 
   const [alerts] = useState<Alert[]>(mockAlerts);
   const [dailyTarget, setDailyTarget] = useState<DailyTarget>(mockDailyTarget);
   const [weather] = useState<Weather>(mockWeather);
+  const [products] = useState<Product[]>(mockProducts);
 
   // Translation function
   const t = (key: string): string => {
     return translations[language][key] || key;
   };
 
-  // Mark visit as complete
-  const markVisitComplete = (entityId: string) => {
+  // Mark visit as complete with outcomes
+  const markVisitComplete = (entityId: string, outcomes?: VisitOutcome) => {
     setEntities(prev => 
       prev.map(e => 
         e.id === entityId ? { ...e, status: 'completed' as VisitStatus } : e
@@ -575,7 +695,13 @@ export const GlobalProvider: React.FC<{ children: ReactNode }> = ({ children }) 
     );
     setDailyTarget(prev => ({
       ...prev,
-      visits: { ...prev.visits, current: prev.visits.current + 1 }
+      visits: { ...prev.visits, current: prev.visits.current + 1 },
+      orders: outcomes?.orderPlaced 
+        ? { ...prev.orders, current: prev.orders.current + 1 } 
+        : prev.orders,
+      revenue: outcomes?.orderPlaced 
+        ? { ...prev.revenue, current: prev.revenue.current + 8200 } 
+        : prev.revenue,
     }));
     if (isOffline) {
       setPendingSyncCount(prev => prev + 1);
@@ -651,6 +777,7 @@ export const GlobalProvider: React.FC<{ children: ReactNode }> = ({ children }) 
         dailyTarget,
         setDailyTarget,
         weather,
+        products,
         markVisitComplete,
         getEntityById,
         getAIRecommendation,

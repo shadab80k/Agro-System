@@ -47,7 +47,15 @@ export default function RouteScreen() {
   };
 
   const renderEntity = ({ item }: { item: Entity }) => {
-    const name = language === 'hi' ? item.nameHi : item.name;
+    // Format Retailer ID
+    let displayTitle = language === 'hi' ? item.nameHi : item.name;
+    if (item.type === 'retailer') {
+      const match = item.id.match(/(RET_)?(\w+)/);
+      if (match && match[2]) {
+        displayTitle = `Store #${match[2]}`;
+      }
+    }
+
     const address = language === 'hi' ? item.addressHi : item.address;
     const aiReason = language === 'hi' ? item.aiReasonHi : item.aiReason;
 
@@ -59,11 +67,11 @@ export default function RouteScreen() {
       >
         <View style={styles.entityHeader}>
           <View style={[styles.entityIcon, { backgroundColor: 'rgba(74, 222, 128, 0.15)' }]}>
-            <Ionicons name={getEntityIcon(item.type) as any} size={18} color="#4ADE80" />
+            <Ionicons name={getEntityIcon(item.type) as any} size={22} color="#4ADE80" />
           </View>
           <View style={styles.entityInfo}>
             <Text style={[styles.entityName, isDark ? styles.textLight : styles.textDark]}>
-              {name}
+              {displayTitle}
             </Text>
             <Text style={[styles.entityAddress, isDark ? styles.subtitleLight : styles.subtitleDark]} numberOfLines={1}>
               {address}
@@ -74,24 +82,24 @@ export default function RouteScreen() {
           </View>
         </View>
 
-        <View style={styles.aiInsightBox}>
+        <View style={[styles.aiInsightBox, isDark ? styles.aiInsightBoxDark : styles.aiInsightBoxLight]}>
           <View style={styles.aiHeader}>
-            <Ionicons name="sparkles" size={12} color="#4ADE80" />
-            <Text style={styles.aiLabel}>{t('aiInsight')}</Text>
+            <Ionicons name="information-circle" size={16} color="#0EA5E9" />
+            <Text style={[styles.aiLabel, { color: '#0EA5E9' }]}>{t('aiInsight')}</Text>
           </View>
-          <Text style={[styles.aiReason, isDark ? styles.subtitleLight : styles.subtitleDark]} numberOfLines={2}>
+          <Text style={[styles.aiReason, { color: isDark ? '#E0F2FE' : '#0369A1' }]} numberOfLines={3}>
             {aiReason}
           </Text>
         </View>
 
         <View style={styles.entityFooter}>
           <View style={styles.lastVisitRow}>
-            <Ionicons name="time-outline" size={12} color={isDark ? 'rgba(255,255,255,0.4)' : 'rgba(0,0,0,0.4)'} />
+            <Ionicons name="time-outline" size={14} color={isDark ? 'rgba(255,255,255,0.4)' : 'rgba(0,0,0,0.4)'} />
             <Text style={[styles.lastVisitText, isDark ? styles.subtitleLight : styles.subtitleDark]}>
               {t('lastVisit')}: {item.lastVisit}
             </Text>
           </View>
-          <Ionicons name="chevron-forward" size={18} color={isDark ? 'rgba(255,255,255,0.4)' : 'rgba(0,0,0,0.4)'} />
+          <Ionicons name="chevron-forward-circle" size={24} color={isDark ? 'rgba(255,255,255,0.2)' : 'rgba(0,0,0,0.1)'} />
         </View>
       </TouchableOpacity>
     );
@@ -161,7 +169,7 @@ export default function RouteScreen() {
 
         {/* Search Bar */}
         <View style={[styles.searchBar, isDark ? styles.searchBarDark : styles.searchBarLight]}>
-          <Ionicons name="search" size={16} color={isDark ? 'rgba(255,255,255,0.4)' : 'rgba(0,0,0,0.4)'} />
+          <Ionicons name="search" size={18} color={isDark ? 'rgba(255,255,255,0.4)' : 'rgba(0,0,0,0.4)'} />
           <TextInput
             style={[styles.searchInput, isDark ? styles.textLight : styles.textDark]}
             placeholder={t('searchPlaceholder')}
@@ -171,7 +179,7 @@ export default function RouteScreen() {
           />
           {searchQuery ? (
             <TouchableOpacity onPress={() => setSearchQuery('')}>
-              <Ionicons name="close-circle" size={16} color={isDark ? 'rgba(255,255,255,0.4)' : 'rgba(0,0,0,0.4)'} />
+              <Ionicons name="close-circle" size={18} color={isDark ? 'rgba(255,255,255,0.4)' : 'rgba(0,0,0,0.4)'} />
             </TouchableOpacity>
           ) : null}
         </View>
@@ -186,7 +194,7 @@ export default function RouteScreen() {
         showsVerticalScrollIndicator={false}
         ListEmptyComponent={
           <View style={styles.emptyContainer}>
-            <Ionicons name="calendar-outline" size={48} color={isDark ? 'rgba(255,255,255,0.2)' : 'rgba(0,0,0,0.2)'} />
+            <Ionicons name="calendar-outline" size={64} color={isDark ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.1)'} />
             <Text style={[styles.emptyText, isDark ? styles.subtitleLight : styles.subtitleDark]}>
               {t('noVisitsToday')}
             </Text>
@@ -208,53 +216,66 @@ const styles = StyleSheet.create({
     backgroundColor: '#F5F5F5',
   },
   filterContainer: {
-    padding: 12,
-    gap: 10,
+    padding: 20,
+    gap: 16,
   },
   filterRow: {
     flexDirection: 'row',
-    borderRadius: 10,
-    padding: 4,
+    borderRadius: 12,
+    padding: 6,
   },
   filterRowDark: {
     backgroundColor: 'rgba(255, 255, 255, 0.06)',
   },
   filterRowLight: {
     backgroundColor: '#FFFFFF',
+    elevation: 2,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.05,
+    shadowRadius: 4,
   },
   filterTab: {
     flex: 1,
-    paddingVertical: 8,
+    paddingVertical: 10,
     alignItems: 'center',
-    borderRadius: 8,
+    borderRadius: 10,
   },
   filterTabActive: {
     backgroundColor: '#4ADE80',
+    elevation: 2,
+    shadowColor: '#4ADE80',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.3,
+    shadowRadius: 4,
   },
   filterText: {
-    fontSize: 12,
-    fontWeight: '500',
+    fontSize: 13,
+    fontWeight: '600',
+    letterSpacing: 0.5,
   },
   filterTextActive: {
     color: '#0A1628',
+    fontWeight: '700',
   },
   statusToggle: {
     flexDirection: 'row',
-    borderRadius: 8,
-    padding: 3,
+    borderRadius: 12,
+    padding: 4,
   },
   statusTab: {
     flex: 1,
-    paddingVertical: 6,
+    paddingVertical: 10,
     alignItems: 'center',
-    borderRadius: 6,
+    borderRadius: 10,
   },
   statusTabActive: {
-    backgroundColor: 'rgba(74, 222, 128, 0.2)',
+    backgroundColor: 'rgba(74, 222, 128, 0.15)',
   },
   statusText: {
-    fontSize: 11,
-    fontWeight: '500',
+    fontSize: 13,
+    fontWeight: '600',
+    letterSpacing: 0.5,
   },
   statusTextActive: {
     color: '#4ADE80',
@@ -262,45 +283,56 @@ const styles = StyleSheet.create({
   searchBar: {
     flexDirection: 'row',
     alignItems: 'center',
-    borderRadius: 10,
-    paddingHorizontal: 12,
-    height: 40,
-    gap: 8,
+    borderRadius: 12,
+    paddingHorizontal: 16,
+    height: 48,
+    gap: 10,
   },
   searchBarDark: {
     backgroundColor: 'rgba(255, 255, 255, 0.06)',
   },
   searchBarLight: {
     backgroundColor: '#FFFFFF',
+    elevation: 2,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.05,
+    shadowRadius: 4,
   },
   searchInput: {
     flex: 1,
-    fontSize: 13,
+    fontSize: 15,
     height: '100%',
   },
   textLight: {
     color: '#FFFFFF',
   },
   textDark: {
-    color: '#0A1628',
+    color: '#111827',
   },
   subtitleLight: {
-    color: 'rgba(255, 255, 255, 0.6)',
+    color: 'rgba(255, 255, 255, 0.65)',
   },
   subtitleDark: {
-    color: 'rgba(10, 22, 40, 0.6)',
+    color: 'rgba(17, 24, 39, 0.65)',
   },
   listContent: {
-    padding: 12,
+    padding: 20,
     paddingTop: 0,
+    paddingBottom: 40,
   },
   entityCard: {
-    borderRadius: 12,
-    padding: 14,
-    marginBottom: 10,
+    borderRadius: 16,
+    padding: 16,
+    marginBottom: 16,
+    elevation: 4,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.1,
+    shadowRadius: 8,
   },
   cardDark: {
-    backgroundColor: 'rgba(255, 255, 255, 0.06)',
+    backgroundColor: '#112540',
   },
   cardLight: {
     backgroundColor: '#FFFFFF',
@@ -308,77 +340,101 @@ const styles = StyleSheet.create({
   entityHeader: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginBottom: 10,
+    marginBottom: 16,
   },
   entityIcon: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
+    width: 44,
+    height: 44,
+    borderRadius: 22,
     alignItems: 'center',
     justifyContent: 'center',
   },
   entityInfo: {
     flex: 1,
-    marginLeft: 10,
+    marginLeft: 12,
   },
   entityName: {
-    fontSize: 14,
-    fontWeight: '600',
-    marginBottom: 2,
+    fontSize: 16,
+    fontWeight: '700',
+    marginBottom: 4,
+    letterSpacing: 0.5,
   },
   entityAddress: {
-    fontSize: 11,
+    fontSize: 13,
+    fontWeight: '500',
   },
   priorityBadge: {
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-    borderRadius: 12,
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    borderRadius: 16,
+    elevation: 2,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.2,
+    shadowRadius: 4,
   },
   priorityText: {
     color: '#FFFFFF',
-    fontSize: 11,
-    fontWeight: '700',
+    fontSize: 13,
+    fontWeight: '800',
   },
   aiInsightBox: {
-    backgroundColor: 'rgba(74, 222, 128, 0.08)',
-    borderRadius: 8,
-    padding: 10,
-    marginBottom: 10,
+    borderRadius: 12,
+    padding: 14,
+    marginBottom: 16,
+  },
+  aiInsightBoxLight: {
+    backgroundColor: '#F0F9FF',
+    borderWidth: 1,
+    borderColor: '#E0F2FE',
+  },
+  aiInsightBoxDark: {
+    backgroundColor: 'rgba(14, 165, 233, 0.1)',
+    borderWidth: 1,
+    borderColor: 'rgba(14, 165, 233, 0.2)',
   },
   aiHeader: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
-    marginBottom: 4,
+    gap: 6,
+    marginBottom: 6,
   },
   aiLabel: {
-    color: '#4ADE80',
-    fontSize: 10,
-    fontWeight: '600',
+    fontSize: 12,
+    fontWeight: '700',
+    letterSpacing: 0.5,
+    textTransform: 'uppercase',
   },
   aiReason: {
-    fontSize: 11,
-    lineHeight: 16,
+    fontSize: 13,
+    lineHeight: 18,
+    fontWeight: '500',
   },
   entityFooter: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
+    paddingTop: 12,
+    borderTopWidth: 1,
+    borderTopColor: 'rgba(150,150,150,0.15)',
   },
   lastVisitRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
+    gap: 6,
   },
   lastVisitText: {
-    fontSize: 10,
+    fontSize: 12,
+    fontWeight: '500',
   },
   emptyContainer: {
     alignItems: 'center',
-    paddingVertical: 60,
+    paddingVertical: 80,
   },
   emptyText: {
-    marginTop: 12,
-    fontSize: 13,
+    marginTop: 16,
+    fontSize: 16,
+    fontWeight: '600',
+    letterSpacing: 0.5,
   },
 });

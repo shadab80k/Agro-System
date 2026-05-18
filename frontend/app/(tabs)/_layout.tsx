@@ -19,6 +19,17 @@ export default function TabLayout() {
 
   return (
     <View style={[styles.container, { backgroundColor: isDark ? '#0A1628' : '#F5F5F5' }]}>
+      
+      {/* Offline Banner */}
+      {isOffline && (
+        <View style={styles.offlineBanner}>
+          <Ionicons name="warning" size={16} color="#FFFFFF" />
+          <Text style={styles.offlineBannerText}>
+            {language === 'hi' ? 'आप ऑफ़लाइन हैं - सिंक बाकी है' : 'You are Offline - Pending Sync'}
+          </Text>
+        </View>
+      )}
+
       {/* Status Bar */}
       <View style={[styles.statusBar, { backgroundColor: isDark ? '#0F1D32' : '#FFFFFF' }]}>
         <View style={styles.statusItem}>
@@ -113,10 +124,31 @@ const styles = StyleSheet.create({
   statusBar: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    alignItems: 'center',
-    paddingHorizontal: 16,
+    paddingHorizontal: 20,
+    paddingVertical: 14,
+    borderBottomWidth: 1,
+    borderBottomColor: 'rgba(0,0,0,0.05)',
+    elevation: 2,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 4,
+  },
+  offlineBanner: {
+    backgroundColor: '#EF4444',
     paddingVertical: 8,
-    paddingTop: 50,
+    paddingHorizontal: 20,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+    zIndex: 100,
+  },
+  offlineBannerText: {
+    color: '#FFFFFF',
+    fontWeight: '700',
+    fontSize: 13,
+    letterSpacing: 0.5,
   },
   statusItem: {
     flexDirection: 'row',

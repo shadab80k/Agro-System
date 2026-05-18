@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Linking, Alert, ActivityIndicator } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Linking, Alert, ActivityIndicator, Platform } from 'react-native';
 import { useLocalSearchParams, router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { useGlobal, AIRecommendation } from '../../src/context/GlobalContext';
@@ -83,7 +83,7 @@ export default function EntityProfileScreen() {
     return (
       <View style={styles.healthContainer}>
         <View style={styles.healthHeader}>
-          <Ionicons name="leaf" size={16} color={getColor()} />
+          <Ionicons name="leaf" size={20} color={getColor()} />
           <Text style={[styles.healthTitle, isDark ? styles.textLight : styles.textDark]}>
             {t('cropHealth')}
           </Text>
@@ -96,16 +96,23 @@ export default function EntityProfileScreen() {
         </View>
         {/* NDVI Simulation */}
         {!batterySaverMode && (
-          <View style={styles.ndviGrid}>
-            {[...Array(20)].map((_, i) => (
-              <View
-                key={i}
-                style={[
-                  styles.ndviCell,
-                  { backgroundColor: Math.random() > 0.3 ? (score > 50 ? '#4ADE80' : '#F59E0B') : '#EF4444', opacity: 0.6 + Math.random() * 0.4 }
-                ]}
-              />
-            ))}
+          <View style={styles.ndviSegmentedBar}>
+            {[...Array(12)].map((_, i) => {
+              const segmentScore = (i / 11) * 100;
+              const isActive = segmentScore <= score;
+              return (
+                <View
+                  key={i}
+                  style={[
+                    styles.ndviSegment,
+                    { 
+                      backgroundColor: isActive ? (segmentScore > 50 ? '#4ADE80' : segmentScore > 25 ? '#F59E0B' : '#EF4444') : (isDark ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.1)'),
+                      opacity: isActive ? 1 : 0.3
+                    }
+                  ]}
+                />
+              );
+            })}
           </View>
         )}
       </View>
@@ -122,7 +129,7 @@ export default function EntityProfileScreen() {
     return (
       <View style={styles.inventoryContainer}>
         <View style={styles.inventoryHeader}>
-          <Ionicons name="cube" size={16} color={getColor()} />
+          <Ionicons name="cube" size={20} color={getColor()} />
           <Text style={[styles.inventoryTitle, isDark ? styles.textLight : styles.textDark]}>
             {t('inventoryHealth')}
           </Text>
@@ -133,7 +140,7 @@ export default function EntityProfileScreen() {
         </View>
         {health < 30 && (
           <View style={styles.lowInventoryAlert}>
-            <Ionicons name="warning" size={12} color="#EF4444" />
+            <Ionicons name="warning" size={14} color="#EF4444" />
             <Text style={styles.lowInventoryText}>{t('lowInventoryAlert')}</Text>
           </View>
         )}
@@ -146,7 +153,7 @@ export default function EntityProfileScreen() {
       {/* Header */}
       <View style={[styles.header, { backgroundColor: isDark ? '#0F1D32' : '#FFFFFF' }]}>
         <TouchableOpacity style={styles.backBtn} onPress={() => router.back()}>
-          <Ionicons name="arrow-back" size={22} color={isDark ? '#FFFFFF' : '#0A1628'} />
+          <Ionicons name="arrow-back" size={24} color={isDark ? '#FFFFFF' : '#0A1628'} />
         </TouchableOpacity>
         <Text style={[styles.headerTitle, isDark ? styles.textLight : styles.textDark]}>
           {t('profile360')}
@@ -161,7 +168,7 @@ export default function EntityProfileScreen() {
             <View style={[styles.entityIcon, { backgroundColor: 'rgba(74, 222, 128, 0.15)' }]}>
               <Ionicons
                 name={entity.type === 'retailer' ? 'storefront' : entity.type === 'farmer' ? 'leaf' : 'business'}
-                size={24}
+                size={28}
                 color="#4ADE80"
               />
             </View>
@@ -172,28 +179,28 @@ export default function EntityProfileScreen() {
             </View>
           </View>
 
-          {/* Quick Actions */}
+          {/* Quick Actions (Pill-shaped) */}
           <View style={styles.quickActions}>
-            <TouchableOpacity style={[styles.actionBtn, styles.callBtn]} onPress={handleCall}>
-              <Ionicons name="call" size={18} color="#FFFFFF" />
-              <Text style={styles.actionBtnText}>{t('call')}</Text>
+            <TouchableOpacity style={[styles.actionPill, styles.callPill]} onPress={handleCall}>
+              <Ionicons name="call" size={20} color="#FFFFFF" />
+              <Text style={styles.actionPillText}>{t('call')}</Text>
             </TouchableOpacity>
-            <TouchableOpacity style={[styles.actionBtn, styles.whatsappBtn]} onPress={handleWhatsApp}>
-              <Ionicons name="logo-whatsapp" size={18} color="#FFFFFF" />
-              <Text style={styles.actionBtnText}>{t('whatsapp')}</Text>
+            <TouchableOpacity style={[styles.actionPill, styles.whatsappPill]} onPress={handleWhatsApp}>
+              <Ionicons name="logo-whatsapp" size={20} color="#FFFFFF" />
+              <Text style={styles.actionPillText}>{t('whatsapp')}</Text>
             </TouchableOpacity>
             <TouchableOpacity
-              style={[styles.actionBtn, styles.directionsBtn, batterySaverMode && styles.disabledBtn]}
+              style={[styles.actionPill, styles.directionsPill, batterySaverMode && styles.disabledBtn]}
               onPress={batterySaverMode ? undefined : handleDirections}
               disabled={batterySaverMode}
             >
-              <Ionicons name="navigate" size={18} color="#FFFFFF" />
-              <Text style={styles.actionBtnText}>{t('directions')}</Text>
+              <Ionicons name="navigate" size={20} color="#FFFFFF" />
+              <Text style={styles.actionPillText}>{t('directions')}</Text>
             </TouchableOpacity>
           </View>
           {batterySaverMode && (
             <View style={styles.batterySaverNotice}>
-              <Ionicons name="battery-half" size={12} color="#F59E0B" />
+              <Ionicons name="battery-half" size={14} color="#F59E0B" />
               <Text style={styles.batterySaverText}>{t('mapsDisabled')}</Text>
             </View>
           )}
@@ -217,7 +224,7 @@ export default function EntityProfileScreen() {
             <InventoryHealthBar health={entity.inventoryHealth} />
             {entity.inventoryHealth < 30 && (
               <TouchableOpacity style={styles.restockBtn} onPress={handleRequestRestock}>
-                <Ionicons name="refresh" size={16} color="#0A1628" />
+                <Ionicons name="refresh" size={18} color="#0A1628" />
                 <Text style={styles.restockBtnText}>{t('requestRestock')}</Text>
               </TouchableOpacity>
             )}
@@ -230,7 +237,7 @@ export default function EntityProfileScreen() {
             <View style={styles.distributorRow}>
               <View style={styles.distributorItem}>
                 <View style={styles.distributorIconWrap}>
-                  <Ionicons name="trending-up" size={16} color="#3B82F6" />
+                  <Ionicons name="trending-up" size={20} color="#3B82F6" />
                 </View>
                 <Text style={[styles.distributorLabel, isDark ? styles.subtitleLight : styles.subtitleDark]}>
                   {t('monthlyVolume')}
@@ -242,7 +249,7 @@ export default function EntityProfileScreen() {
               <View style={styles.distributorDivider} />
               <View style={styles.distributorItem}>
                 <View style={[styles.distributorIconWrap, { backgroundColor: entity.creditStatus === 'Good' ? 'rgba(74,222,128,0.15)' : 'rgba(239,68,68,0.15)' }]}>
-                  <Ionicons name="card" size={16} color={entity.creditStatus === 'Good' ? '#4ADE80' : '#EF4444'} />
+                  <Ionicons name="card" size={20} color={entity.creditStatus === 'Good' ? '#4ADE80' : '#EF4444'} />
                 </View>
                 <Text style={[styles.distributorLabel, isDark ? styles.subtitleLight : styles.subtitleDark]}>
                   {t('creditStatus')}
@@ -258,7 +265,7 @@ export default function EntityProfileScreen() {
         {/* Purchase History / Past Interactions */}
         <View style={[styles.card, isDark ? styles.cardDark : styles.cardLight]}>
           <View style={styles.historyHeader}>
-            <Ionicons name="time" size={16} color="#3B82F6" />
+            <Ionicons name="time" size={20} color="#3B82F6" />
             <Text style={[styles.historyTitle, isDark ? styles.textLight : styles.textDark]}>
               {t('purchaseHistory')}
             </Text>
@@ -290,8 +297,8 @@ export default function EntityProfileScreen() {
         {/* AI Next Best Action */}
         <View style={[styles.card, isDark ? styles.cardDark : styles.cardLight]}>
           <View style={styles.aiHeader}>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-              <Ionicons name="sparkles" size={18} color="#4ADE80" />
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+              <Ionicons name="sparkles" size={20} color="#4ADE80" />
               <Text style={[styles.aiTitle, isDark ? styles.textLight : styles.textDark]}>
                 {t('aiNextBestAction')}
               </Text>
@@ -302,10 +309,12 @@ export default function EntityProfileScreen() {
           {/* Product to Pitch */}
           <View style={styles.aiSection}>
             <View style={styles.aiSectionHeader}>
-              <Ionicons name="cube-outline" size={14} color="#3B82F6" />
-              <Text style={[styles.aiSectionTitle, isDark ? styles.subtitleLight : styles.subtitleDark]}>{t('productToPitch')}</Text>
+              <View style={[styles.aiIconBg, { backgroundColor: 'rgba(59, 130, 246, 0.15)' }]}>
+                <Ionicons name="cube-outline" size={16} color="#3B82F6" />
+              </View>
+              <Text style={[styles.aiSectionTitle, isDark ? styles.textLight : styles.textDark]}>{t('productToPitch')}</Text>
             </View>
-            <Text style={[styles.aiSectionContent, isDark ? styles.textLight : styles.textDark]}>
+            <Text style={[styles.aiSectionContent, isDark ? styles.subtitleLight : styles.subtitleDark]}>
               {language === 'hi' ? aiRecommendation.productToPitchHi : aiRecommendation.productToPitch}
             </Text>
           </View>
@@ -313,10 +322,12 @@ export default function EntityProfileScreen() {
           {/* Promotional Mechanic */}
           <View style={styles.aiSection}>
             <View style={styles.aiSectionHeader}>
-              <Ionicons name="pricetag-outline" size={14} color="#F59E0B" />
-              <Text style={[styles.aiSectionTitle, isDark ? styles.subtitleLight : styles.subtitleDark]}>{t('promotionalMechanic')}</Text>
+              <View style={[styles.aiIconBg, { backgroundColor: 'rgba(245, 158, 11, 0.15)' }]}>
+                <Ionicons name="pricetag-outline" size={16} color="#F59E0B" />
+              </View>
+              <Text style={[styles.aiSectionTitle, isDark ? styles.textLight : styles.textDark]}>{t('promotionalMechanic')}</Text>
             </View>
-            <Text style={[styles.aiSectionContent, isDark ? styles.textLight : styles.textDark]}>
+            <Text style={[styles.aiSectionContent, isDark ? styles.subtitleLight : styles.subtitleDark]}>
               {language === 'hi' ? aiRecommendation.promotionalMechanicHi : aiRecommendation.promotionalMechanic}
             </Text>
           </View>
@@ -324,10 +335,12 @@ export default function EntityProfileScreen() {
           {/* Agronomic Advice */}
           <View style={styles.aiSection}>
             <View style={styles.aiSectionHeader}>
-              <Ionicons name="leaf-outline" size={14} color="#4ADE80" />
-              <Text style={[styles.aiSectionTitle, isDark ? styles.subtitleLight : styles.subtitleDark]}>{t('agronomicAdvice')}</Text>
+              <View style={[styles.aiIconBg, { backgroundColor: 'rgba(74, 222, 128, 0.15)' }]}>
+                <Ionicons name="leaf-outline" size={16} color="#4ADE80" />
+              </View>
+              <Text style={[styles.aiSectionTitle, isDark ? styles.textLight : styles.textDark]}>{t('agronomicAdvice')}</Text>
             </View>
-            <Text style={[styles.aiSectionContent, isDark ? styles.textLight : styles.textDark]}>
+            <Text style={[styles.aiSectionContent, isDark ? styles.subtitleLight : styles.subtitleDark]}>
               {language === 'hi' ? aiRecommendation.agronomicAdviceHi : aiRecommendation.agronomicAdvice}
             </Text>
           </View>
@@ -335,7 +348,7 @@ export default function EntityProfileScreen() {
           {/* Explainable AI */}
           <View style={styles.explainableBox}>
             <View style={styles.explainableHeader}>
-              <Ionicons name="help-circle" size={14} color="#8B5CF6" />
+              <Ionicons name="information-circle" size={16} color="#0EA5E9" />
               <Text style={styles.explainableTitle}>{t('whyRecommendation')}</Text>
             </View>
             <Text style={styles.explainableText}>
@@ -351,7 +364,7 @@ export default function EntityProfileScreen() {
           style={styles.startVisitBtn}
           onPress={() => router.push(`/visit-log/${entity.id}`)}
         >
-          <Ionicons name="play-circle" size={20} color="#0A1628" />
+          <Ionicons name="play-circle" size={24} color="#0A1628" />
           <Text style={styles.startVisitText}>{t('startVisit')}</Text>
         </TouchableOpacity>
       </View>
@@ -378,126 +391,146 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingTop: 50,
-    paddingBottom: 12,
-    paddingHorizontal: 16,
+    paddingBottom: 16,
+    paddingHorizontal: 20,
+    borderBottomWidth: 1,
+    borderBottomColor: 'rgba(0,0,0,0.05)',
   },
   backBtn: {
-    width: 40,
-    height: 40,
+    width: 44,
+    height: 44,
     alignItems: 'center',
     justifyContent: 'center',
   },
   headerTitle: {
-    fontSize: 16,
-    fontWeight: '600',
+    fontSize: 18,
+    fontWeight: '700',
+    letterSpacing: 0.5,
   },
   textLight: {
     color: '#FFFFFF',
   },
   textDark: {
-    color: '#0A1628',
+    color: '#111827',
   },
   subtitleLight: {
-    color: 'rgba(255, 255, 255, 0.6)',
+    color: 'rgba(255, 255, 255, 0.65)',
   },
   subtitleDark: {
-    color: 'rgba(10, 22, 40, 0.6)',
+    color: 'rgba(17, 24, 39, 0.65)',
   },
   scrollView: {
     flex: 1,
   },
   scrollContent: {
-    padding: 16,
-    paddingBottom: 100,
+    padding: 20,
+    paddingBottom: 120,
   },
   card: {
-    borderRadius: 12,
-    padding: 14,
-    marginBottom: 12,
+    borderRadius: 16,
+    padding: 20,
+    marginBottom: 20,
+    elevation: 4,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.1,
+    shadowRadius: 8,
   },
   cardDark: {
-    backgroundColor: 'rgba(255, 255, 255, 0.06)',
+    backgroundColor: '#112540',
   },
   cardLight: {
     backgroundColor: '#FFFFFF',
   },
   entityHeader: {
     flexDirection: 'row',
-    marginBottom: 14,
+    alignItems: 'center',
+    marginBottom: 20,
   },
   entityIcon: {
-    width: 48,
-    height: 48,
-    borderRadius: 24,
+    width: 56,
+    height: 56,
+    borderRadius: 28,
     alignItems: 'center',
     justifyContent: 'center',
   },
   entityInfo: {
     flex: 1,
-    marginLeft: 12,
+    marginLeft: 16,
   },
   entityName: {
-    fontSize: 16,
-    fontWeight: '600',
-    marginBottom: 2,
+    fontSize: 20,
+    fontWeight: '800',
+    marginBottom: 4,
+    letterSpacing: 0.5,
   },
   entityAddress: {
-    fontSize: 11,
-    marginBottom: 2,
+    fontSize: 13,
+    fontWeight: '500',
+    marginBottom: 4,
   },
   entityPhone: {
-    fontSize: 11,
+    fontSize: 13,
+    fontWeight: '500',
   },
   quickActions: {
     flexDirection: 'row',
-    gap: 8,
+    justifyContent: 'space-between',
+    gap: 12,
   },
-  actionBtn: {
+  actionPill: {
     flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    paddingVertical: 10,
-    borderRadius: 8,
+    paddingVertical: 12,
+    borderRadius: 24,
     gap: 6,
+    elevation: 3,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.2,
+    shadowRadius: 4,
   },
-  callBtn: {
-    backgroundColor: '#4ADE80',
+  callPill: {
+    backgroundColor: '#3B82F6', // Blue
   },
-  whatsappBtn: {
-    backgroundColor: '#25D366',
+  whatsappPill: {
+    backgroundColor: '#25D366', // Green
   },
-  directionsBtn: {
-    backgroundColor: '#3B82F6',
+  directionsPill: {
+    backgroundColor: '#8B5CF6', // Purple
   },
-  actionBtnText: {
+  actionPillText: {
     color: '#FFFFFF',
-    fontSize: 11,
-    fontWeight: '600',
+    fontSize: 13,
+    fontWeight: '700',
+    letterSpacing: 0.5,
   },
   healthContainer: {
-    marginBottom: 8,
+    marginBottom: 12,
   },
   healthHeader: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
-    marginBottom: 8,
+    gap: 8,
+    marginBottom: 12,
   },
   healthTitle: {
-    fontSize: 13,
-    fontWeight: '600',
+    fontSize: 15,
+    fontWeight: '700',
+    letterSpacing: 0.5,
   },
   healthBarContainer: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 10,
-    marginBottom: 10,
+    gap: 12,
+    marginBottom: 16,
   },
   healthBarBg: {
     flex: 1,
-    height: 8,
-    borderRadius: 4,
+    height: 10,
+    borderRadius: 5,
     overflow: 'hidden',
   },
   progressBgDark: {
@@ -508,193 +541,222 @@ const styles = StyleSheet.create({
   },
   healthBarFill: {
     height: '100%',
-    borderRadius: 4,
+    borderRadius: 5,
   },
   healthScore: {
-    fontSize: 14,
-    fontWeight: '700',
+    fontSize: 16,
+    fontWeight: '800',
   },
-  ndviGrid: {
+  ndviSegmentedBar: {
     flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 3,
+    justifyContent: 'space-between',
+    height: 12,
   },
-  ndviCell: {
-    width: '18%',
-    aspectRatio: 1,
-    borderRadius: 4,
+  ndviSegment: {
+    flex: 1,
+    marginHorizontal: 2,
+    borderRadius: 2,
   },
   cropInfo: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginTop: 8,
-    gap: 6,
+    marginTop: 12,
+    gap: 8,
   },
   cropLabel: {
-    fontSize: 11,
+    fontSize: 13,
+    fontWeight: '500',
   },
   cropValue: {
-    fontSize: 11,
-    fontWeight: '500',
+    fontSize: 14,
+    fontWeight: '700',
   },
   inventoryContainer: {},
   inventoryHeader: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
-    marginBottom: 8,
+    gap: 8,
+    marginBottom: 12,
   },
   inventoryTitle: {
-    fontSize: 13,
-    fontWeight: '600',
+    fontSize: 15,
+    fontWeight: '700',
     flex: 1,
+    letterSpacing: 0.5,
   },
   inventoryValue: {
-    fontSize: 14,
-    fontWeight: '700',
+    fontSize: 16,
+    fontWeight: '800',
   },
   inventoryBar: {
-    height: 8,
-    borderRadius: 4,
+    height: 10,
+    borderRadius: 5,
     overflow: 'hidden',
   },
   inventoryFill: {
     height: '100%',
-    borderRadius: 4,
+    borderRadius: 5,
   },
   lowInventoryAlert: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
-    marginTop: 8,
+    gap: 6,
+    marginTop: 12,
     backgroundColor: 'rgba(239, 68, 68, 0.1)',
-    padding: 8,
-    borderRadius: 6,
+    padding: 10,
+    borderRadius: 8,
   },
   lowInventoryText: {
     color: '#EF4444',
-    fontSize: 11,
-    fontWeight: '500',
+    fontSize: 13,
+    fontWeight: '600',
   },
   restockBtn: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: '#F59E0B',
-    paddingVertical: 10,
-    borderRadius: 8,
-    marginTop: 12,
-    gap: 6,
+    paddingVertical: 12,
+    borderRadius: 12,
+    marginTop: 16,
+    gap: 8,
   },
   restockBtnText: {
     color: '#0A1628',
-    fontSize: 12,
-    fontWeight: '600',
+    fontSize: 14,
+    fontWeight: '700',
+    letterSpacing: 0.5,
   },
   historyHeader: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
-    marginBottom: 12,
+    gap: 10,
+    marginBottom: 16,
   },
   historyTitle: {
-    fontSize: 14,
-    fontWeight: '600',
+    fontSize: 16,
+    fontWeight: '700',
+    letterSpacing: 0.5,
   },
   historyItem: {
     flexDirection: 'row',
-    paddingVertical: 8,
+    paddingVertical: 10,
   },
   historyDot: {
-    width: 8,
-    height: 8,
-    borderRadius: 4,
-    marginTop: 4,
-    marginRight: 10,
+    width: 10,
+    height: 10,
+    borderRadius: 5,
+    marginTop: 6,
+    marginRight: 14,
   },
   historyContent: {
     flex: 1,
   },
   historyAction: {
-    fontSize: 13,
-    fontWeight: '500',
-    marginBottom: 2,
+    fontSize: 14,
+    fontWeight: '600',
+    marginBottom: 4,
   },
   historyTime: {
-    fontSize: 11,
+    fontSize: 12,
+    fontWeight: '500',
   },
   aiHeader: {
     flexDirection: 'row',
+    justifyContent: 'space-between',
     alignItems: 'center',
-    gap: 8,
-    marginBottom: 14,
+    marginBottom: 16,
   },
   aiTitle: {
-    fontSize: 14,
-    fontWeight: '600',
+    fontSize: 16,
+    fontWeight: '700',
+    letterSpacing: 0.5,
   },
   aiSection: {
-    marginBottom: 12,
-    paddingBottom: 12,
+    marginBottom: 16,
+    paddingBottom: 16,
     borderBottomWidth: 1,
-    borderBottomColor: 'rgba(255,255,255,0.06)',
+    borderBottomColor: 'rgba(150,150,150,0.1)',
   },
   aiSectionHeader: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
-    marginBottom: 6,
+    gap: 10,
+    marginBottom: 8,
+  },
+  aiIconBg: {
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   aiSectionTitle: {
-    fontSize: 11,
-    fontWeight: '600',
+    fontSize: 14,
+    fontWeight: '700',
+    letterSpacing: 0.5,
   },
   aiSectionContent: {
-    fontSize: 12,
-    lineHeight: 18,
+    fontSize: 14,
+    lineHeight: 22,
+    fontWeight: '500',
+    marginLeft: 42, // align with text
   },
   explainableBox: {
-    backgroundColor: 'rgba(139, 92, 246, 0.1)',
-    borderRadius: 8,
-    padding: 10,
+    backgroundColor: 'rgba(14, 165, 233, 0.1)',
+    borderRadius: 12,
+    padding: 16,
+    marginTop: 4,
+    borderWidth: 1,
+    borderColor: 'rgba(14, 165, 233, 0.2)',
   },
   explainableHeader: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
-    marginBottom: 6,
+    gap: 8,
+    marginBottom: 8,
   },
   explainableTitle: {
-    color: '#8B5CF6',
-    fontSize: 11,
-    fontWeight: '600',
+    color: '#0EA5E9',
+    fontSize: 13,
+    fontWeight: '700',
+    letterSpacing: 0.5,
   },
   explainableText: {
-    color: '#8B5CF6',
-    fontSize: 11,
-    lineHeight: 16,
+    color: '#0284C7',
+    fontSize: 13,
+    lineHeight: 20,
+    fontWeight: '500',
   },
   footer: {
     position: 'absolute',
     bottom: 0,
     left: 0,
     right: 0,
-    padding: 16,
-    paddingBottom: 32,
+    padding: 20,
+    paddingBottom: Platform.OS === 'ios' ? 36 : 20,
+    borderTopWidth: 1,
+    borderTopColor: 'rgba(0,0,0,0.05)',
   },
   startVisitBtn: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: '#4ADE80',
-    paddingVertical: 14,
-    borderRadius: 12,
-    gap: 8,
+    paddingVertical: 16,
+    borderRadius: 16,
+    gap: 10,
+    elevation: 4,
+    shadowColor: '#4ADE80',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.3,
+    shadowRadius: 8,
   },
   startVisitText: {
     color: '#0A1628',
-    fontSize: 15,
-    fontWeight: '600',
+    fontSize: 18,
+    fontWeight: '800',
+    letterSpacing: 0.5,
   },
   disabledBtn: {
     opacity: 0.4,
@@ -702,16 +764,16 @@ const styles = StyleSheet.create({
   batterySaverNotice: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
-    marginTop: 8,
+    gap: 8,
+    marginTop: 12,
     backgroundColor: 'rgba(245, 158, 11, 0.1)',
-    padding: 8,
-    borderRadius: 6,
+    padding: 12,
+    borderRadius: 8,
   },
   batterySaverText: {
     color: '#F59E0B',
-    fontSize: 10,
-    fontWeight: '500',
+    fontSize: 12,
+    fontWeight: '600',
   },
   distributorRow: {
     flexDirection: 'row',
@@ -720,26 +782,27 @@ const styles = StyleSheet.create({
   distributorItem: {
     flex: 1,
     alignItems: 'center',
-    gap: 6,
+    gap: 8,
   },
   distributorIconWrap: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
+    width: 48,
+    height: 48,
+    borderRadius: 24,
     backgroundColor: 'rgba(59, 130, 246, 0.15)',
     alignItems: 'center',
     justifyContent: 'center',
   },
   distributorLabel: {
-    fontSize: 10,
+    fontSize: 12,
+    fontWeight: '500',
   },
   distributorValue: {
-    fontSize: 18,
-    fontWeight: '700',
+    fontSize: 22,
+    fontWeight: '800',
   },
   distributorDivider: {
     width: 1,
-    height: 50,
-    backgroundColor: 'rgba(255,255,255,0.1)',
+    height: 60,
+    backgroundColor: 'rgba(150,150,150,0.2)',
   },
 });

@@ -1,8 +1,9 @@
 import React from 'react';
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Switch } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Switch, Platform } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { useGlobal } from '../../src/context/GlobalContext';
+import AnimatedCounter from '../../src/components/AnimatedCounter';
 
 export default function DashboardScreen() {
   const {
@@ -68,21 +69,34 @@ export default function DashboardScreen() {
       {/* Gamification Row */}
       <View style={styles.gamificationRow}>
         <View style={[styles.gamificationCard, isDark ? styles.cardDark : styles.cardLight]}>
-          <Ionicons name="flame" size={20} color="#F59E0B" />
-          <Text style={[styles.gamificationValue, isDark ? styles.textLight : styles.textDark]}>12</Text>
+          <View style={styles.iconCircle}>
+            <Ionicons name="flame" size={24} color="#F59E0B" />
+          </View>
+          <AnimatedCounter 
+            targetValue={12} 
+            style={[styles.gamificationValue, isDark ? styles.textLight : styles.textDark]} 
+          />
           <Text style={[styles.gamificationLabel, isDark ? styles.subtitleLight : styles.subtitleDark]}>
             {t('streak')}
           </Text>
         </View>
         <View style={[styles.gamificationCard, isDark ? styles.cardDark : styles.cardLight]}>
-          <Ionicons name={rank.icon as any} size={20} color={rank.color} />
-          <Text style={[styles.gamificationValue, { color: rank.color }]}>{totalProgress}%</Text>
+          <View style={styles.iconCircle}>
+            <Ionicons name={rank.icon as any} size={24} color={rank.color} />
+          </View>
+          <AnimatedCounter 
+            targetValue={totalProgress} 
+            suffix="%" 
+            style={[styles.gamificationValue, { color: rank.color }]} 
+          />
           <Text style={[styles.gamificationLabel, isDark ? styles.subtitleLight : styles.subtitleDark]}>
             {rank.label}
           </Text>
         </View>
         <View style={[styles.gamificationCard, isDark ? styles.cardDark : styles.cardLight]}>
-          <Ionicons name="trophy" size={20} color="#8B5CF6" />
+          <View style={styles.iconCircle}>
+            <Ionicons name="trophy" size={24} color="#8B5CF6" />
+          </View>
           <Text style={[styles.gamificationValue, isDark ? styles.textLight : styles.textDark]}>#3</Text>
           <Text style={[styles.gamificationLabel, isDark ? styles.subtitleLight : styles.subtitleDark]}>
             {t('rank')}
@@ -94,7 +108,9 @@ export default function DashboardScreen() {
       <View style={styles.togglesRow}>
         <View style={[styles.toggleCard, isDark ? styles.cardDark : styles.cardLight]}>
           <View style={styles.toggleHeader}>
-            <Ionicons name="sunny" size={16} color="#F59E0B" />
+            <View style={[styles.smallIconCircle, { backgroundColor: 'rgba(245, 158, 11, 0.15)' }]}>
+              <Ionicons name="sunny" size={18} color="#F59E0B" />
+            </View>
             <Text style={[styles.toggleLabel, isDark ? styles.textLight : styles.textDark]}>
               {t('sunlightMode')}
             </Text>
@@ -102,13 +118,16 @@ export default function DashboardScreen() {
           <Switch
             value={sunlightMode}
             onValueChange={setSunlightMode}
-            trackColor={{ false: 'rgba(255,255,255,0.2)', true: '#4ADE80' }}
+            trackColor={{ false: isDark ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.1)', true: '#4ADE80' }}
             thumbColor="#FFFFFF"
+            ios_backgroundColor={isDark ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.1)'}
           />
         </View>
         <View style={[styles.toggleCard, isDark ? styles.cardDark : styles.cardLight]}>
           <View style={styles.toggleHeader}>
-            <Ionicons name="battery-half" size={16} color="#EF4444" />
+            <View style={[styles.smallIconCircle, { backgroundColor: 'rgba(239, 68, 68, 0.15)' }]}>
+              <Ionicons name="battery-half" size={18} color="#EF4444" />
+            </View>
             <Text style={[styles.toggleLabel, isDark ? styles.textLight : styles.textDark]}>
               {t('batterySaver')}
             </Text>
@@ -116,8 +135,9 @@ export default function DashboardScreen() {
           <Switch
             value={batterySaverMode}
             onValueChange={setBatterySaverMode}
-            trackColor={{ false: 'rgba(255,255,255,0.2)', true: '#4ADE80' }}
+            trackColor={{ false: isDark ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.1)', true: '#EF4444' }}
             thumbColor="#FFFFFF"
+            ios_backgroundColor={isDark ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.1)'}
           />
         </View>
       </View>
@@ -131,40 +151,57 @@ export default function DashboardScreen() {
         <View style={styles.targetRow}>
           <View style={styles.targetItem}>
             <View style={styles.targetHeader}>
-              <Ionicons name="footsteps" size={14} color="#4ADE80" />
+              <Ionicons name="footsteps" size={16} color="#4ADE80" />
               <Text style={[styles.targetLabel, isDark ? styles.subtitleLight : styles.subtitleDark]}>
                 {t('visits')}
               </Text>
             </View>
-            <Text style={[styles.targetValue, isDark ? styles.textLight : styles.textDark]}>
-              {dailyTarget.visits.current}/{dailyTarget.visits.target}
-            </Text>
+            <View style={styles.counterRow}>
+              <AnimatedCounter 
+                targetValue={dailyTarget.visits.current} 
+                style={[styles.targetValue, isDark ? styles.textLight : styles.textDark]} 
+              />
+              <Text style={[styles.targetValueSuffix, isDark ? styles.subtitleLight : styles.subtitleDark]}>
+                /{dailyTarget.visits.target}
+              </Text>
+            </View>
             <ProgressBar current={dailyTarget.visits.current} target={dailyTarget.visits.target} color="#4ADE80" />
           </View>
           
           <View style={styles.targetItem}>
             <View style={styles.targetHeader}>
-              <Ionicons name="cart" size={14} color="#3B82F6" />
+              <Ionicons name="cart" size={16} color="#3B82F6" />
               <Text style={[styles.targetLabel, isDark ? styles.subtitleLight : styles.subtitleDark]}>
                 {t('orders')}
               </Text>
             </View>
-            <Text style={[styles.targetValue, isDark ? styles.textLight : styles.textDark]}>
-              {dailyTarget.orders.current}/{dailyTarget.orders.target}
-            </Text>
+            <View style={styles.counterRow}>
+              <AnimatedCounter 
+                targetValue={dailyTarget.orders.current} 
+                style={[styles.targetValue, isDark ? styles.textLight : styles.textDark]} 
+              />
+              <Text style={[styles.targetValueSuffix, isDark ? styles.subtitleLight : styles.subtitleDark]}>
+                /{dailyTarget.orders.target}
+              </Text>
+            </View>
             <ProgressBar current={dailyTarget.orders.current} target={dailyTarget.orders.target} color="#3B82F6" />
           </View>
           
           <View style={styles.targetItem}>
             <View style={styles.targetHeader}>
-              <Ionicons name="cash" size={14} color="#F59E0B" />
+              <Ionicons name="cash" size={16} color="#F59E0B" />
               <Text style={[styles.targetLabel, isDark ? styles.subtitleLight : styles.subtitleDark]}>
                 {t('revenue')}
               </Text>
             </View>
-            <Text style={[styles.targetValue, isDark ? styles.textLight : styles.textDark]}>
-              ₹{(dailyTarget.revenue.current / 1000).toFixed(0)}K
-            </Text>
+            <View style={styles.counterRow}>
+              <Text style={[styles.targetValue, isDark ? styles.textLight : styles.textDark]}>₹</Text>
+              <AnimatedCounter 
+                targetValue={Math.round(dailyTarget.revenue.current / 1000)} 
+                suffix="K"
+                style={[styles.targetValue, isDark ? styles.textLight : styles.textDark]} 
+              />
+            </View>
             <ProgressBar current={dailyTarget.revenue.current} target={dailyTarget.revenue.target} color="#F59E0B" />
           </View>
         </View>
@@ -174,8 +211,8 @@ export default function DashboardScreen() {
       {!batterySaverMode && (
         <View style={[styles.card, isDark ? styles.cardDark : styles.cardLight]}>
           <View style={styles.weatherHeader}>
-            <Ionicons name="partly-sunny" size={18} color="#F59E0B" />
-            <Text style={[styles.cardTitle, isDark ? styles.textLight : styles.textDark, { marginLeft: 8 }]}>
+            <Ionicons name="partly-sunny" size={20} color="#F59E0B" />
+            <Text style={[styles.cardTitle, isDark ? styles.textLight : styles.textDark, { marginLeft: 10 }]}>
               {t('weather')}
             </Text>
           </View>
@@ -193,7 +230,7 @@ export default function DashboardScreen() {
             </View>
           </View>
           <View style={styles.advisoryBox}>
-            <Ionicons name="information-circle" size={14} color="#4ADE80" />
+            <Ionicons name="information-circle" size={18} color="#4ADE80" />
             <Text style={[styles.advisoryText, { color: '#4ADE80' }]}>
               {language === 'hi' ? weather.advisoryHi : weather.advisory}
             </Text>
@@ -238,87 +275,125 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   darkBg: {
-    backgroundColor: '#0A1628',
+    backgroundColor: '#0A1628', // pure black for sunlight mode handled dynamically via styles
   },
   lightBg: {
     backgroundColor: '#F5F5F5',
   },
   content: {
-    padding: 16,
-    paddingBottom: 24,
+    padding: 20, // Increased padding
+    paddingBottom: 32,
   },
   header: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: 16,
+    marginBottom: 24,
   },
   greeting: {
-    fontSize: 12,
+    fontSize: 14,
+    letterSpacing: 0.5,
+    marginBottom: 4,
   },
   name: {
-    fontSize: 18,
-    fontWeight: '600',
+    fontSize: 22,
+    fontWeight: '700',
+    letterSpacing: 0.5,
   },
   textLight: {
     color: '#FFFFFF',
   },
   textDark: {
-    color: '#0A1628',
+    color: '#111827',
   },
   subtitleLight: {
-    color: 'rgba(255, 255, 255, 0.6)',
+    color: 'rgba(255, 255, 255, 0.65)',
   },
   subtitleDark: {
-    color: 'rgba(10, 22, 40, 0.6)',
+    color: 'rgba(17, 24, 39, 0.65)',
   },
   avatarCircle: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
+    width: 48,
+    height: 48,
+    borderRadius: 24,
     alignItems: 'center',
     justifyContent: 'center',
+    elevation: 4,
+    shadowColor: '#4ADE80',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.3,
+    shadowRadius: 8,
   },
   avatarText: {
     color: '#0A1628',
-    fontSize: 14,
-    fontWeight: '600',
+    fontSize: 16,
+    fontWeight: '700',
   },
   togglesRow: {
-    flexDirection: 'row',
-    gap: 10,
-    marginBottom: 12,
+    flexDirection: 'column',
+    gap: 16,
+    marginBottom: 20,
   },
   gamificationRow: {
     flexDirection: 'row',
-    gap: 10,
-    marginBottom: 12,
+    gap: 16,
+    marginBottom: 24,
   },
   gamificationCard: {
     flex: 1,
     alignItems: 'center',
-    padding: 12,
-    borderRadius: 12,
-    gap: 4,
+    padding: 16,
+    borderRadius: 16,
+    gap: 8,
+    elevation: 4,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 8,
+  },
+  iconCircle: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: 'rgba(255,255,255,0.05)',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 4,
+  },
+  smallIconCircle: {
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   gamificationValue: {
-    fontSize: 18,
-    fontWeight: '700',
+    fontSize: 24,
+    fontWeight: '800',
+    letterSpacing: 0.5,
   },
   gamificationLabel: {
-    fontSize: 9,
+    fontSize: 11,
+    fontWeight: '600',
     textAlign: 'center',
+    letterSpacing: 0.5,
+    textTransform: 'uppercase',
   },
   toggleCard: {
     flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    padding: 12,
-    borderRadius: 12,
+    padding: 16,
+    borderRadius: 16,
+    elevation: 4,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 8,
   },
   cardDark: {
-    backgroundColor: 'rgba(255, 255, 255, 0.06)',
+    backgroundColor: '#112540',
   },
   cardLight: {
     backgroundColor: '#FFFFFF',
@@ -326,21 +401,28 @@ const styles = StyleSheet.create({
   toggleHeader: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
+    gap: 12,
   },
   toggleLabel: {
-    fontSize: 11,
-    fontWeight: '500',
-  },
-  card: {
-    padding: 14,
-    borderRadius: 12,
-    marginBottom: 12,
-  },
-  cardTitle: {
     fontSize: 14,
     fontWeight: '600',
-    marginBottom: 12,
+    letterSpacing: 0.5,
+  },
+  card: {
+    padding: 20,
+    borderRadius: 16,
+    marginBottom: 20,
+    elevation: 4,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 8,
+  },
+  cardTitle: {
+    fontSize: 16,
+    fontWeight: '700',
+    letterSpacing: 0.5,
+    marginBottom: 16,
   },
   targetRow: {
     flexDirection: 'row',
@@ -353,21 +435,32 @@ const styles = StyleSheet.create({
   targetHeader: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
-    marginBottom: 4,
+    gap: 6,
+    marginBottom: 8,
   },
   targetLabel: {
-    fontSize: 10,
+    fontSize: 12,
+    fontWeight: '600',
+    letterSpacing: 0.5,
+  },
+  counterRow: {
+    flexDirection: 'row',
+    alignItems: 'baseline',
+    marginBottom: 8,
   },
   targetValue: {
-    fontSize: 16,
-    fontWeight: '700',
-    marginBottom: 6,
+    fontSize: 20,
+    fontWeight: '800',
+  },
+  targetValueSuffix: {
+    fontSize: 14,
+    fontWeight: '600',
+    marginLeft: 2,
   },
   progressBg: {
-    width: '80%',
-    height: 4,
-    borderRadius: 2,
+    width: '85%',
+    height: 6,
+    borderRadius: 3,
     overflow: 'hidden',
   },
   progressBgDark: {
@@ -378,83 +471,91 @@ const styles = StyleSheet.create({
   },
   progressFill: {
     height: '100%',
-    borderRadius: 2,
+    borderRadius: 3,
   },
   weatherHeader: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginBottom: 8,
+    marginBottom: 12,
   },
   weatherContent: {
     flexDirection: 'row',
-    alignItems: 'flex-end',
-    marginBottom: 10,
+    alignItems: 'center',
+    marginBottom: 16,
   },
   tempText: {
-    fontSize: 32,
-    fontWeight: '700',
-    marginRight: 12,
+    fontSize: 42,
+    fontWeight: '800',
+    marginRight: 16,
+    letterSpacing: -1,
   },
   weatherDetails: {
-    paddingBottom: 4,
+    justifyContent: 'center',
   },
   conditionText: {
-    fontSize: 12,
-    marginBottom: 2,
+    fontSize: 15,
+    fontWeight: '600',
+    marginBottom: 4,
+    letterSpacing: 0.5,
   },
   humidityText: {
-    fontSize: 11,
+    fontSize: 13,
+    fontWeight: '500',
   },
   advisoryBox: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: 'rgba(74, 222, 128, 0.1)',
-    padding: 10,
-    borderRadius: 8,
-    gap: 8,
+    backgroundColor: 'rgba(74, 222, 128, 0.15)',
+    padding: 12,
+    borderRadius: 12,
+    gap: 10,
   },
   advisoryText: {
-    fontSize: 11,
+    fontSize: 13,
+    fontWeight: '600',
     flex: 1,
+    letterSpacing: 0.3,
   },
   alertsHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: 10,
+    marginBottom: 16,
   },
   viewAllText: {
     color: '#4ADE80',
-    fontSize: 12,
-    fontWeight: '500',
+    fontSize: 14,
+    fontWeight: '600',
   },
   alertItem: {
     flexDirection: 'row',
-    paddingVertical: 10,
+    paddingVertical: 14,
     borderBottomWidth: 1,
     borderBottomColor: 'rgba(255,255,255,0.06)',
   },
   alertDot: {
-    width: 8,
-    height: 8,
-    borderRadius: 4,
+    width: 10,
+    height: 10,
+    borderRadius: 5,
     marginTop: 4,
-    marginRight: 10,
+    marginRight: 12,
   },
   alertContent: {
     flex: 1,
   },
   alertTitle: {
-    fontSize: 13,
-    fontWeight: '500',
-    marginBottom: 2,
+    fontSize: 15,
+    fontWeight: '600',
+    marginBottom: 4,
+    letterSpacing: 0.3,
   },
   alertDesc: {
-    fontSize: 11,
-    lineHeight: 16,
-    marginBottom: 4,
+    fontSize: 13,
+    lineHeight: 20,
+    marginBottom: 8,
   },
   alertTime: {
-    fontSize: 10,
+    fontSize: 11,
+    fontWeight: '500',
   },
 });

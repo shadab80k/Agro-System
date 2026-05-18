@@ -668,6 +668,7 @@ export const GlobalProvider: React.FC<{ children: ReactNode }> = ({ children }) 
   const [isOffline, setIsOffline] = useState(false);
   const [pendingSyncCount, setPendingSyncCount] = useState(3);
   const [language, setLanguage] = useState<Language>('en');
+  const [hasFetched, setHasFetched] = useState(false);
   
   // Field-Reality UX
   const [sunlightMode, setSunlightMode] = useState(false);
@@ -682,7 +683,7 @@ export const GlobalProvider: React.FC<{ children: ReactNode }> = ({ children }) 
 
   // Backend Integration
   useEffect(() => {
-    if (isAuthenticated && !isOffline) {
+    if (isAuthenticated && !isOffline && !hasFetched) {
       const syncWithBackend = async () => {
         try {
           // Fetch Dashboard
@@ -725,13 +726,15 @@ export const GlobalProvider: React.FC<{ children: ReactNode }> = ({ children }) 
             ]);
             console.log('Dynamic Route injected into UI with', dynamicRetailers.length, 'visits.');
           }
+          
+          setHasFetched(true); // Ensure we only fetch once!
         } catch (error) {
           console.error("Backend integration error:", error);
         }
       };
       syncWithBackend();
     }
-  }, [isAuthenticated, isOffline]);
+  }, [isAuthenticated, isOffline, hasFetched]);
 
   // Translation function
   const t = (key: string): string => {
@@ -818,6 +821,7 @@ export const GlobalProvider: React.FC<{ children: ReactNode }> = ({ children }) 
   // Logout
   const logout = () => {
     setIsAuthenticated(false);
+    setHasFetched(false); // Reset so it fetches on next login
   };
 
   return (

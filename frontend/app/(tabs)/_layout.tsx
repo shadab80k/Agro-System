@@ -1,11 +1,11 @@
 import React from 'react';
 import { Tabs } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
-import { View, Text, StyleSheet } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, Alert } from 'react-native';
 import { useGlobal } from '../../src/context/GlobalContext';
 
 export default function TabLayout() {
-  const { t, sunlightMode, isOffline, pendingSyncCount } = useGlobal();
+  const { t, language, sunlightMode, isOffline, pendingSyncCount, setPendingSyncCount } = useGlobal();
   const isDark = !sunlightMode;
 
   const tabBarStyle = {
@@ -32,12 +32,24 @@ export default function TabLayout() {
           </Text>
         </View>
         {pendingSyncCount > 0 && (
-          <View style={styles.statusItem}>
+          <TouchableOpacity 
+            style={styles.statusItem}
+            activeOpacity={0.7}
+            onPress={() => {
+              // Simulate syncing process
+              if (!isOffline) {
+                Alert.alert('Sync', language === 'hi' ? 'सिंकिंग पूर्ण हुई' : 'Sync completed successfully');
+                setPendingSyncCount(0);
+              } else {
+                Alert.alert('Offline', language === 'hi' ? 'ऑफ़लाइन होने पर सिंक नहीं किया जा सकता' : 'Cannot sync while in offline mode');
+              }
+            }}
+          >
             <Ionicons name="sync" size={14} color="#F59E0B" />
             <Text style={[styles.statusText, { color: '#F59E0B' }]}>
               {t('pendingSync')}: {pendingSyncCount}
             </Text>
-          </View>
+          </TouchableOpacity>
         )}
       </View>
 

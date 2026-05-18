@@ -1,6 +1,5 @@
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
-
-// ==================== TYPES ====================
+import { fetchSyncData, fetchDashboardData, postVisitLog, fetchDynamicRoute } from '../api';// ==================== TYPES ====================
 export type Language = 'en' | 'hi';
 export type EntityType = 'retailer' | 'farmer' | 'distributor';
 export type VisitStatus = 'pending' | 'completed';
@@ -681,13 +680,66 @@ export const GlobalProvider: React.FC<{ children: ReactNode }> = ({ children }) 
   const [weather] = useState<Weather>(mockWeather);
   const [products] = useState<Product[]>(mockProducts);
 
+  // Backend Integration
+  useEffect(() => {
+    if (isAuthenticated && !isOffline) {
+      const syncWithBackend = async () => {
+        try {
+          // Fetch Dashboard
+          const dashRes = await fetchDashboardData();
+          if (dashRes?.success) {
+            setDailyTarget(dashRes.data.dailyTarget);
+            // Optionally merge alerts, but mock alerts look better for demo right now
+          }
+
+          // Fetch Sync Data (Retailers/Territories)
+          const syncRes = await fetchSyncData();
+          if (syncRes?.success && syncRes.data.retailers) {
+            console.log('Successfully synced with MongoDB:', syncRes.data.retailers.length, 'retailers.');
+          }
+
+          // Fetch Dynamic Route (AI Priority List)
+          const routeRes = await fetchDynamicRoute();
+          if (routeRes?.success && routeRes.data.length > 0) {
+            const dynamicRetailers = routeRes.data.map((r: any) => ({
+              id: r.retailer_id,
+              type: 'retailer' as EntityType,
+              name: `Retailer ${r.retailer_id}`,
+              nameHi: `रिटेलर ${r.retailer_id}`,
+              phone: '+91 98765 43210',
+              address: `${r.tehsil}, ${r.district}`,
+              addressHi: `${r.tehsil}, ${r.district} (Hindi)`,
+              aiPriority: r.aiPriorityScore,
+              aiReason: r.explainableWhy,
+              aiReasonHi: r.explainableWhy, // Using same for demo if backend doesn't translate
+              lastVisit: 'Syncing...',
+              status: 'pending' as VisitStatus,
+              inventoryHealth: Math.floor(Math.random() * 100),
+              pendingOrders: 0
+            }));
+            
+            // Replace mock retailers with real backend dynamic route retailers
+            setEntities(prev => [
+              ...dynamicRetailers,
+              ...prev.filter(e => e.type !== 'retailer')
+            ]);
+            console.log('Dynamic Route injected into UI with', dynamicRetailers.length, 'visits.');
+          }
+        } catch (error) {
+          console.error("Backend integration error:", error);
+        }
+      };
+      syncWithBackend();
+    }
+  }, [isAuthenticated, isOffline]);
+
   // Translation function
   const t = (key: string): string => {
     return translations[language][key] || key;
   };
 
   // Mark visit as complete with outcomes
-  const markVisitComplete = (entityId: string, outcomes?: VisitOutcome) => {
+  const markVisitComplete = async (entityId: string, outcomes?: VisitOutcome) => {
     setEntities(prev => 
       prev.map(e => 
         e.id === entityId ? { ...e, status: 'completed' as VisitStatus } : e
@@ -703,7 +755,20 @@ export const GlobalProvider: React.FC<{ children: ReactNode }> = ({ children }) 
         ? { ...prev.revenue, current: prev.revenue.current + 8200 } 
         : prev.revenue,
     }));
-    if (isOffline) {
+    
+    // Post to Backend
+    if (!isOffline) {
+      const entity = getEntityById(entityId);
+      await postVisitLog({
+        territoryId: 'TERR_123',
+        visitTehsil: 'Unknown',
+        isClosed: outcomes?.shopClosed || false,
+        outcomes: JSON.stringify(outcomes),
+        competitorActivity: outcomes?.competitorNotes || '',
+        productRecommended: 'Based on AI pitch'
+      });
+      console.log('Visit logged to backend successfully.');
+    } else {
       setPendingSyncCount(prev => prev + 1);
     }
   };

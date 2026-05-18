@@ -1,8 +1,9 @@
-import React from 'react';
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Linking, Alert } from 'react-native';
+import React, { useEffect, useState } from 'react';
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Linking, Alert, ActivityIndicator } from 'react-native';
 import { useLocalSearchParams, router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
-import { useGlobal } from '../../src/context/GlobalContext';
+import { useGlobal, AIRecommendation } from '../../src/context/GlobalContext';
+import { fetchProfile360 } from '../../src/api';
 
 export default function EntityProfileScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -21,7 +22,34 @@ export default function EntityProfileScreen() {
 
   const name = language === 'hi' ? entity.nameHi : entity.name;
   const address = language === 'hi' ? entity.addressHi : entity.address;
-  const aiRecommendation = getAIRecommendation(entity);
+  const mockAiRecommendation = getAIRecommendation(entity);
+  
+  const [aiRecommendation, setAiRecommendation] = useState<AIRecommendation>(mockAiRecommendation);
+  const [loadingAi, setLoadingAi] = useState(false);
+
+  useEffect(() => {
+    if (entity.type === 'retailer') {
+      const loadProfile360 = async () => {
+        setLoadingAi(true);
+        const res = await fetchProfile360(entity.id);
+        if (res?.success && res.data.nextBestAction && !res.data.nextBestAction.error) {
+          const action = res.data.nextBestAction;
+          setAiRecommendation({
+            productToPitch: action.pitchProduct,
+            productToPitchHi: action.pitchProduct, // fallback
+            promotionalMechanic: action.promoMechanic,
+            promotionalMechanicHi: action.promoMechanic,
+            agronomicAdvice: action.agronomicAdvice,
+            agronomicAdviceHi: action.agronomicAdvice,
+            explainableAI: action.explainableWhy,
+            explainableAIHi: action.explainableWhy,
+          });
+        }
+        setLoadingAi(false);
+      };
+      loadProfile360();
+    }
+  }, [entity.id]);
 
   const handleCall = () => {
     Linking.openURL(`tel:${entity.phone}`);
@@ -262,10 +290,13 @@ export default function EntityProfileScreen() {
         {/* AI Next Best Action */}
         <View style={[styles.card, isDark ? styles.cardDark : styles.cardLight]}>
           <View style={styles.aiHeader}>
-            <Ionicons name="sparkles" size={18} color="#4ADE80" />
-            <Text style={[styles.aiTitle, isDark ? styles.textLight : styles.textDark]}>
-              {t('aiNextBestAction')}
-            </Text>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+              <Ionicons name="sparkles" size={18} color="#4ADE80" />
+              <Text style={[styles.aiTitle, isDark ? styles.textLight : styles.textDark]}>
+                {t('aiNextBestAction')}
+              </Text>
+            </View>
+            {loadingAi && <ActivityIndicator size="small" color="#4ADE80" />}
           </View>
 
           {/* Product to Pitch */}

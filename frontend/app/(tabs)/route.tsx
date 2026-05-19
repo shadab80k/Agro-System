@@ -3,11 +3,12 @@ import { View, Text, StyleSheet, FlatList, TouchableOpacity, TextInput } from 'r
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { useGlobal, EntityType, VisitStatus, Entity } from '../../src/context/GlobalContext';
+import SkeletonLoader from '../../src/components/SkeletonLoader';
 
 type FilterType = 'retailer' | 'farmer' | 'distributor';
 
 export default function RouteScreen() {
-  const { t, language, sunlightMode, entities } = useGlobal();
+  const { t, language, sunlightMode, entities, isLoading } = useGlobal();
   const [activeFilter, setActiveFilter] = useState<FilterType>('retailer');
   const [statusFilter, setStatusFilter] = useState<VisitStatus>('pending');
   const [searchQuery, setSearchQuery] = useState('');
@@ -186,21 +187,43 @@ export default function RouteScreen() {
       </View>
 
       {/* Entity List */}
-      <FlatList
-        data={filteredEntities}
-        renderItem={renderEntity}
-        keyExtractor={(item) => item.id}
-        contentContainerStyle={styles.listContent}
-        showsVerticalScrollIndicator={false}
-        ListEmptyComponent={
-          <View style={styles.emptyContainer}>
-            <Ionicons name="calendar-outline" size={64} color={isDark ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.1)'} />
-            <Text style={[styles.emptyText, isDark ? styles.subtitleLight : styles.subtitleDark]}>
-              {t('noVisitsToday')}
-            </Text>
-          </View>
-        }
-      />
+      {isLoading ? (
+        <View style={styles.listContent}>
+          {[1, 2, 3, 4].map((item) => (
+            <View key={item} style={[styles.entityCard, isDark ? styles.cardDark : styles.cardLight]}>
+              <View style={styles.entityHeader}>
+                <SkeletonLoader width={44} height={44} borderRadius={22} isDark={isDark} />
+                <View style={styles.entityInfo}>
+                  <SkeletonLoader width={120} height={16} isDark={isDark} style={{ marginBottom: 8 }} />
+                  <SkeletonLoader width={180} height={12} isDark={isDark} />
+                </View>
+                <SkeletonLoader width={30} height={30} borderRadius={15} isDark={isDark} />
+              </View>
+              <SkeletonLoader width="100%" height={60} borderRadius={12} isDark={isDark} style={{ marginBottom: 16 }} />
+              <View style={styles.entityFooter}>
+                <SkeletonLoader width={100} height={14} isDark={isDark} />
+                <SkeletonLoader width={24} height={24} borderRadius={12} isDark={isDark} />
+              </View>
+            </View>
+          ))}
+        </View>
+      ) : (
+        <FlatList
+          data={filteredEntities}
+          renderItem={renderEntity}
+          keyExtractor={(item) => item.id}
+          contentContainerStyle={styles.listContent}
+          showsVerticalScrollIndicator={false}
+          ListEmptyComponent={
+            <View style={styles.emptyContainer}>
+              <Ionicons name="calendar-outline" size={64} color={isDark ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.1)'} />
+              <Text style={[styles.emptyText, isDark ? styles.subtitleLight : styles.subtitleDark]}>
+                {t('noVisitsToday')}
+              </Text>
+            </View>
+          }
+        />
+      )}
     </View>
   );
 }

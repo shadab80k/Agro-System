@@ -95,6 +95,7 @@ interface GlobalContextType {
   setIsAuthenticated: (val: boolean) => void;
   isOffline: boolean;
   setIsOffline: (val: boolean) => void;
+  isLoading: boolean;
   pendingSyncCount: number;
   setPendingSyncCount: (val: number) => void;
   
@@ -669,6 +670,7 @@ export const GlobalProvider: React.FC<{ children: ReactNode }> = ({ children }) 
   const [pendingSyncCount, setPendingSyncCount] = useState(3);
   const [language, setLanguage] = useState<Language>('en');
   const [hasFetched, setHasFetched] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
   
   // Field-Reality UX
   const [sunlightMode, setSunlightMode] = useState(false);
@@ -684,6 +686,7 @@ export const GlobalProvider: React.FC<{ children: ReactNode }> = ({ children }) 
   // Backend Integration
   useEffect(() => {
     if (isAuthenticated && !isOffline && !hasFetched) {
+      setIsLoading(true);
       const syncWithBackend = async () => {
         try {
           // Fetch Dashboard
@@ -730,9 +733,13 @@ export const GlobalProvider: React.FC<{ children: ReactNode }> = ({ children }) 
           setHasFetched(true); // Ensure we only fetch once!
         } catch (error) {
           console.error("Backend integration error:", error);
+        } finally {
+          setIsLoading(false);
         }
       };
       syncWithBackend();
+    } else if (isAuthenticated && isOffline && !hasFetched) {
+      setIsLoading(false);
     }
   }, [isAuthenticated, isOffline, hasFetched]);
 
@@ -831,6 +838,7 @@ export const GlobalProvider: React.FC<{ children: ReactNode }> = ({ children }) 
         setIsAuthenticated,
         isOffline,
         setIsOffline,
+        isLoading,
         pendingSyncCount,
         setPendingSyncCount,
         language,

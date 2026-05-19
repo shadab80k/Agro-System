@@ -4,12 +4,13 @@ import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { useGlobal } from '../../src/context/GlobalContext';
 import AnimatedCounter from '../../src/components/AnimatedCounter';
+import SkeletonLoader from '../../src/components/SkeletonLoader';
 
 export default function DashboardScreen() {
   const {
     t, language, sunlightMode, setSunlightMode,
     batterySaverMode, setBatterySaverMode,
-    dailyTarget, weather, alerts,
+    dailyTarget, weather, alerts, isLoading
   } = useGlobal();
 
   const isDark = !sunlightMode;
@@ -148,63 +149,83 @@ export default function DashboardScreen() {
           {t('todaysTargets')}
         </Text>
         
-        <View style={styles.targetRow}>
-          <View style={styles.targetItem}>
-            <View style={styles.targetHeader}>
-              <Ionicons name="footsteps" size={16} color="#4ADE80" />
-              <Text style={[styles.targetLabel, isDark ? styles.subtitleLight : styles.subtitleDark]}>
-                {t('visits')}
-              </Text>
+        {isLoading ? (
+          <View style={styles.targetRow}>
+            <View style={styles.targetItem}>
+               <SkeletonLoader width={60} height={16} isDark={isDark} style={{ marginBottom: 8 }} />
+               <SkeletonLoader width={40} height={24} isDark={isDark} style={{ marginBottom: 8 }} />
+               <SkeletonLoader width="85%" height={6} borderRadius={3} isDark={isDark} />
             </View>
-            <View style={styles.counterRow}>
-              <AnimatedCounter 
-                targetValue={dailyTarget.visits.current} 
-                style={[styles.targetValue, isDark ? styles.textLight : styles.textDark]} 
-              />
-              <Text style={[styles.targetValueSuffix, isDark ? styles.subtitleLight : styles.subtitleDark]}>
-                /{dailyTarget.visits.target}
-              </Text>
+            <View style={styles.targetItem}>
+               <SkeletonLoader width={60} height={16} isDark={isDark} style={{ marginBottom: 8 }} />
+               <SkeletonLoader width={40} height={24} isDark={isDark} style={{ marginBottom: 8 }} />
+               <SkeletonLoader width="85%" height={6} borderRadius={3} isDark={isDark} />
             </View>
-            <ProgressBar current={dailyTarget.visits.current} target={dailyTarget.visits.target} color="#4ADE80" />
+            <View style={styles.targetItem}>
+               <SkeletonLoader width={60} height={16} isDark={isDark} style={{ marginBottom: 8 }} />
+               <SkeletonLoader width={60} height={24} isDark={isDark} style={{ marginBottom: 8 }} />
+               <SkeletonLoader width="85%" height={6} borderRadius={3} isDark={isDark} />
+            </View>
           </View>
-          
-          <View style={styles.targetItem}>
-            <View style={styles.targetHeader}>
-              <Ionicons name="cart" size={16} color="#3B82F6" />
-              <Text style={[styles.targetLabel, isDark ? styles.subtitleLight : styles.subtitleDark]}>
-                {t('orders')}
-              </Text>
+        ) : (
+          <View style={styles.targetRow}>
+            <View style={styles.targetItem}>
+              <View style={styles.targetHeader}>
+                <Ionicons name="footsteps" size={16} color="#4ADE80" />
+                <Text style={[styles.targetLabel, isDark ? styles.subtitleLight : styles.subtitleDark]}>
+                  {t('visits')}
+                </Text>
+              </View>
+              <View style={styles.counterRow}>
+                <AnimatedCounter 
+                  targetValue={dailyTarget.visits.current} 
+                  style={[styles.targetValue, isDark ? styles.textLight : styles.textDark]} 
+                />
+                <Text style={[styles.targetValueSuffix, isDark ? styles.subtitleLight : styles.subtitleDark]}>
+                  /{dailyTarget.visits.target}
+                </Text>
+              </View>
+              <ProgressBar current={dailyTarget.visits.current} target={dailyTarget.visits.target} color="#4ADE80" />
             </View>
-            <View style={styles.counterRow}>
-              <AnimatedCounter 
-                targetValue={dailyTarget.orders.current} 
-                style={[styles.targetValue, isDark ? styles.textLight : styles.textDark]} 
-              />
-              <Text style={[styles.targetValueSuffix, isDark ? styles.subtitleLight : styles.subtitleDark]}>
-                /{dailyTarget.orders.target}
-              </Text>
+            
+            <View style={styles.targetItem}>
+              <View style={styles.targetHeader}>
+                <Ionicons name="cart" size={16} color="#3B82F6" />
+                <Text style={[styles.targetLabel, isDark ? styles.subtitleLight : styles.subtitleDark]}>
+                  {t('orders')}
+                </Text>
+              </View>
+              <View style={styles.counterRow}>
+                <AnimatedCounter 
+                  targetValue={dailyTarget.orders.current} 
+                  style={[styles.targetValue, isDark ? styles.textLight : styles.textDark]} 
+                />
+                <Text style={[styles.targetValueSuffix, isDark ? styles.subtitleLight : styles.subtitleDark]}>
+                  /{dailyTarget.orders.target}
+                </Text>
+              </View>
+              <ProgressBar current={dailyTarget.orders.current} target={dailyTarget.orders.target} color="#3B82F6" />
             </View>
-            <ProgressBar current={dailyTarget.orders.current} target={dailyTarget.orders.target} color="#3B82F6" />
+            
+            <View style={styles.targetItem}>
+              <View style={styles.targetHeader}>
+                <Ionicons name="cash" size={16} color="#F59E0B" />
+                <Text style={[styles.targetLabel, isDark ? styles.subtitleLight : styles.subtitleDark]}>
+                  {t('revenue')}
+                </Text>
+              </View>
+              <View style={styles.counterRow}>
+                <Text style={[styles.targetValue, isDark ? styles.textLight : styles.textDark]}>₹</Text>
+                <AnimatedCounter 
+                  targetValue={Math.round(dailyTarget.revenue.current / 1000)} 
+                  suffix="K"
+                  style={[styles.targetValue, isDark ? styles.textLight : styles.textDark]} 
+                />
+              </View>
+              <ProgressBar current={dailyTarget.revenue.current} target={dailyTarget.revenue.target} color="#F59E0B" />
+            </View>
           </View>
-          
-          <View style={styles.targetItem}>
-            <View style={styles.targetHeader}>
-              <Ionicons name="cash" size={16} color="#F59E0B" />
-              <Text style={[styles.targetLabel, isDark ? styles.subtitleLight : styles.subtitleDark]}>
-                {t('revenue')}
-              </Text>
-            </View>
-            <View style={styles.counterRow}>
-              <Text style={[styles.targetValue, isDark ? styles.textLight : styles.textDark]}>₹</Text>
-              <AnimatedCounter 
-                targetValue={Math.round(dailyTarget.revenue.current / 1000)} 
-                suffix="K"
-                style={[styles.targetValue, isDark ? styles.textLight : styles.textDark]} 
-              />
-            </View>
-            <ProgressBar current={dailyTarget.revenue.current} target={dailyTarget.revenue.target} color="#F59E0B" />
-          </View>
-        </View>
+        )}
       </View>
 
       {/* Weather Card */}
@@ -249,22 +270,38 @@ export default function DashboardScreen() {
           </TouchableOpacity>
         </View>
         
-        {urgentAlerts.map((alert) => (
-          <View key={alert.id} style={styles.alertItem}>
-            <View style={[styles.alertDot, { backgroundColor: '#EF4444' }]} />
-            <View style={styles.alertContent}>
-              <Text style={[styles.alertTitle, isDark ? styles.textLight : styles.textDark]}>
-                {language === 'hi' ? alert.titleHi : alert.title}
-              </Text>
-              <Text style={[styles.alertDesc, isDark ? styles.subtitleLight : styles.subtitleDark]} numberOfLines={2}>
-                {language === 'hi' ? alert.descriptionHi : alert.description}
-              </Text>
-              <Text style={[styles.alertTime, isDark ? styles.subtitleLight : styles.subtitleDark]}>
-                {alert.timestamp}
-              </Text>
-            </View>
+        {isLoading ? (
+          <View>
+            {[1, 2, 3].map((item) => (
+              <View key={item} style={styles.alertItem}>
+                <SkeletonLoader width={10} height={10} borderRadius={5} isDark={isDark} style={{ marginTop: 4, marginRight: 12 }} />
+                <View style={styles.alertContent}>
+                  <SkeletonLoader width={200} height={16} isDark={isDark} style={{ marginBottom: 6 }} />
+                  <SkeletonLoader width="100%" height={14} isDark={isDark} style={{ marginBottom: 4 }} />
+                  <SkeletonLoader width="80%" height={14} isDark={isDark} style={{ marginBottom: 8 }} />
+                  <SkeletonLoader width={80} height={12} isDark={isDark} />
+                </View>
+              </View>
+            ))}
           </View>
-        ))}
+        ) : (
+          urgentAlerts.map((alert) => (
+            <View key={alert.id} style={styles.alertItem}>
+              <View style={[styles.alertDot, { backgroundColor: '#EF4444' }]} />
+              <View style={styles.alertContent}>
+                <Text style={[styles.alertTitle, isDark ? styles.textLight : styles.textDark]}>
+                  {language === 'hi' ? alert.titleHi : alert.title}
+                </Text>
+                <Text style={[styles.alertDesc, isDark ? styles.subtitleLight : styles.subtitleDark]} numberOfLines={2}>
+                  {language === 'hi' ? alert.descriptionHi : alert.description}
+                </Text>
+                <Text style={[styles.alertTime, isDark ? styles.subtitleLight : styles.subtitleDark]}>
+                  {alert.timestamp}
+                </Text>
+              </View>
+            </View>
+          ))
+        )}
       </View>
     </ScrollView>
   );

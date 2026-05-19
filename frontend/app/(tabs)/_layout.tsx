@@ -1,7 +1,7 @@
 import React from 'react';
 import { Tabs } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
-import { View, Text, StyleSheet, TouchableOpacity, Alert } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, Alert, Platform, StatusBar } from 'react-native';
 import { useGlobal } from '../../src/context/GlobalContext';
 
 export default function TabLayout() {
@@ -20,6 +20,9 @@ export default function TabLayout() {
   return (
     <View style={[styles.container, { backgroundColor: isDark ? '#0A1628' : '#F5F5F5' }]}>
       
+      {/* Safe Area Spacer — pushes content below system status bar */}
+      <View style={[styles.safeAreaSpacer, { backgroundColor: isDark ? '#0F1D32' : '#FFFFFF' }]} />
+
       {/* Offline Banner */}
       {isOffline && (
         <View style={styles.offlineBanner}>
@@ -120,6 +123,10 @@ export default function TabLayout() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
+  },
+  safeAreaSpacer: {
+    // Dynamic paddingTop: uses Android StatusBar height or iOS default (44pt)
+    height: Platform.OS === 'android' ? (StatusBar.currentHeight || 36) : 48,
   },
   statusBar: {
     flexDirection: 'row',

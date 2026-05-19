@@ -6,6 +6,8 @@ const Retailer = require('../models/Retailer');
 const RetailerInventoryWeekly = require('../models/RetailerInventoryWeekly');
 const RetailerPos = require('../models/RetailerPos');
 const RetailerVisitLog = require('../models/RetailerVisitLog');
+const Grower = require('../models/Grower');
+const WhatsAppLog = require('../models/WhatsAppLog');
 
 // Initialize Gemini Client
 const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY || 'MOCK_API_KEY' });
@@ -25,20 +27,37 @@ router.get('/profile360/:retailerId', async (req, res) => {
     const pos = await RetailerPos.find({ retailer_id: retailerId })
       .sort({ transaction_date: -1 }).limit(10);
 
+    // Fetch grower telemetry for the retailer's tehsil
+    const growersInTehsil = await Grower.find({ tehsil: retailer.tehsil });
+    const growerIds = growersInTehsil.map(g => g.grower_id);
+    const whatsappLogs = await WhatsAppLog.find({ grower_id: { $in: growerIds } });
+
+    const scansCount = growersInTehsil.filter(g => g.product_scan === true).length;
+    const scannedProducts = [...new Set(growersInTehsil.filter(g => g.product_scan === true && g.product_name).map(g => g.product_name))];
+
+    const clicksCount = whatsappLogs.filter(w => w.clicked_status === true).length;
+    const opensCount = whatsappLogs.filter(w => w.opened_status === true).length;
+
     const prompt = `
       You are an expert Agronomic AI Co-pilot for Syngenta.
-      I will provide you with the history for Retailer ${retailerId} in ${retailer.district}, ${retailer.state}.
+      I will provide you with the history and regional farmer (grower) signals for Retailer ${retailerId} in ${retailer.tehsil}, ${retailer.district}, ${retailer.state}.
       
       Inventory Snapshot: ${JSON.stringify(inventory.map(i => ({ sku: i.sku_name, qty: i.sku_qty })))}
       Recent Sales: ${JSON.stringify(pos.map(p => ({ sku: p.sku_name, qty: p.sku_qty, date: p.transaction_date })))}
+      
+      Regional Farmer signals (tehsil: ${retailer.tehsil}):
+      - Registered Growers: ${growersInTehsil.length}
+      - QR Code Product Scans: ${scansCount} (indicates high active product buying interest)
+      - Scanned Products: ${JSON.stringify(scannedProducts)}
+      - WhatsApp Outreach: Sent ${whatsappLogs.length}, Opened ${opensCount}, Clicked ${clicksCount}
       
       Your task is to provide the "Next Best Action" for the sales rep visiting this retailer today.
       Return EXACTLY a JSON object with this exact structure (no markdown, no backticks):
       {
         "pitchProduct": "string (the primary product to pitch)",
         "promoMechanic": "string (a promotional mechanic or scheme)",
-        "agronomicAdvice": "string (agronomic advice relevant to the region or product)",
-        "explainableWhy": "string (explaining why you are recommending this action)"
+        "agronomicAdvice": "string (agronomic advice relevant to the region, current grower scans, or product)",
+        "explainableWhy": "string (explaining why you are recommending this action based on inventory, sales, and grower scan/whatsapp signals)"
       }
     `;
 
@@ -55,11 +74,22 @@ router.get('/profile360/:retailerId', async (req, res) => {
       aiResponseText = response.text;
     } else {
       // Mock response if no API key is provided yet
+      let pitchProduct = "Amistar Top";
+      let explainableWhy = "Based on: Low inventory (25%) and recent high sales of fungicides.";
+      if (scannedProducts.length > 0) {
+        pitchProduct = scannedProducts[0];
+        explainableWhy = `Based on: High local grower demand with ${scansCount} product scans for ${pitchProduct} in ${retailer.tehsil}, but low current inventory at the retailer.`;
+      } else if (clicksCount > 0) {
+        explainableWhy = `Based on: High regional digital campaign engagement (${clicksCount} WhatsApp clicks for Syngenta outreach in ${retailer.tehsil}).`;
+      }
+      
       const mockResult = {
-        pitchProduct: "Amistar Top",
+        pitchProduct,
         promoMechanic: "Buy 10 Get 1 Free scheme active till month-end",
-        agronomicAdvice: "NDVI indicates early stress. Apply foliar spray.",
-        explainableWhy: "Based on: Low inventory (25%), recent high sales of fungicides, and weather forecast."
+        agronomicAdvice: scansCount > 0 
+          ? `Local growers in ${retailer.tehsil} are actively scanning ${pitchProduct} QR codes. Ensure adequate stock and coordinate local training sessions.`
+          : "NDVI indicates early stress in regional crops. Apply foliar spray for protection.",
+        explainableWhy
       };
       aiResponseText = JSON.stringify(mockResult);
     }

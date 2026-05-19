@@ -10,6 +10,9 @@ const Retailer = require('../models/Retailer');
 const RetailerInventoryWeekly = require('../models/RetailerInventoryWeekly');
 const RetailerPos = require('../models/RetailerPos');
 const RetailerVisitLog = require('../models/RetailerVisitLog');
+const Grower = require('../models/Grower');
+const WhatsAppLog = require('../models/WhatsAppLog');
+const DigitalFunnel = require('../models/DigitalFunnel');
 
 // Connect to DB
 const connectDB = async () => {
@@ -49,6 +52,9 @@ const seedData = async () => {
     await RetailerInventoryWeekly.deleteMany({});
     await RetailerPos.deleteMany({});
     await RetailerVisitLog.deleteMany({});
+    await Grower.deleteMany({});
+    await WhatsAppLog.deleteMany({});
+    await DigitalFunnel.deleteMany({});
     console.log('Cleared existing data.');
 
     // 1. reps_territory.csv
@@ -98,6 +104,57 @@ const seedData = async () => {
     const visitLogs = await parseCSV(path.join(DATASETS_PATH, 'retailer_visit_log.csv'));
     if (visitLogs.length > 0) await RetailerVisitLog.insertMany(visitLogs);
     console.log(`Inserted ${visitLogs.length} RetailerVisitLog records.`);
+
+    // 6. growers.csv
+    console.log('Parsing growers.csv...');
+    const growers = await parseCSV(path.join(DATASETS_PATH, 'growers.csv'), (row) => ({
+      grower_id: row.grower_id,
+      state: row.state,
+      district: row.district,
+      tehsil: row.tehsil,
+      language: row.language,
+      device_type: row.device_type,
+      grower_age: row.grower_age ? parseInt(row.grower_age, 10) : undefined,
+      gender: row.gender,
+      grower_crop_calendar: row.grower_crop_calendar,
+      product_scan: row.product_scan === 'true',
+      product_name: row.product_name || undefined,
+      product_scan_datetime: row.product_scan_datetime ? new Date(row.product_scan_datetime) : undefined,
+      grower_farm_size: row.grower_farm_size ? parseFloat(row.grower_farm_size) : undefined,
+      offline_campaign_attended: row.offline_campaign_attended === 'true',
+      campaign_attendance_date: row.campaign_attendance_date ? new Date(row.campaign_attendance_date) : undefined
+    }));
+    if (growers.length > 0) await Grower.insertMany(growers);
+    console.log(`Inserted ${growers.length} Grower records.`);
+
+    // 7. whatsapp_campaign.csv
+    console.log('Parsing whatsapp_campaign.csv...');
+    const whatsappLogs = await parseCSV(path.join(DATASETS_PATH, 'whatsapp_campaign.csv'), (row) => ({
+      id: row.id,
+      campaign_product: row.campaign_product,
+      campaign_crop: row.campaign_crop,
+      grower_id: row.grower_id,
+      message_sent_date: new Date(row.message_sent_date),
+      delivered_status: row.delivered_status === 'true',
+      opened_status: row.opened_status === 'true',
+      clicked_status: row.clicked_status === 'true'
+    }));
+    if (whatsappLogs.length > 0) await WhatsAppLog.insertMany(whatsappLogs);
+    console.log(`Inserted ${whatsappLogs.length} WhatsAppLog records.`);
+
+    // 8. digital_funnel_weekly.csv
+    console.log('Parsing digital_funnel_weekly.csv...');
+    const digitalFunnels = await parseCSV(path.join(DATASETS_PATH, 'digital_funnel_weekly.csv'), (row) => ({
+      campaign_id: row.campaign_id,
+      week_start_date: new Date(row.week_start_date),
+      social_post_impression: parseInt(row.social_post_impression, 10),
+      landing_page_visits: parseInt(row.landing_page_visits, 10),
+      lead_form_submission: parseInt(row.lead_form_submission, 10),
+      campaign_crop: row.campaign_crop,
+      campaign_product: row.campaign_product
+    }));
+    if (digitalFunnels.length > 0) await DigitalFunnel.insertMany(digitalFunnels);
+    console.log(`Inserted ${digitalFunnels.length} DigitalFunnel records.`);
 
     console.log('Data Seeding Completed Successfully!');
     process.exit();

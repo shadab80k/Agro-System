@@ -28,6 +28,9 @@ export interface Entity {
   // Distributor specific
   monthlyVolume?: number;
   creditStatus?: string;
+  // Regional dynamic metadata
+  territoryId?: string;
+  tehsil?: string;
 }
 
 export interface Alert {
@@ -716,7 +719,9 @@ export const GlobalProvider: React.FC<{ children: ReactNode }> = ({ children }) 
               lastVisit: 'Syncing...',
               status: 'pending' as VisitStatus,
               inventoryHealth: Math.floor(Math.random() * 100),
-              pendingOrders: 0
+              pendingOrders: 0,
+              territoryId: r.territory_id,
+              tehsil: r.tehsil
             }));
             
             // Replace mock retailers with real backend dynamic route retailers
@@ -763,8 +768,8 @@ export const GlobalProvider: React.FC<{ children: ReactNode }> = ({ children }) 
     if (!isOffline) {
       const entity = getEntityById(entityId);
       await postVisitLog({
-        territoryId: 'TERR_123',
-        visitTehsil: 'Unknown',
+        territoryId: entity?.territoryId || 'TERR_123',
+        visitTehsil: entity?.tehsil || 'Unknown',
         isClosed: outcomes?.shopClosed || false,
         outcomes: JSON.stringify(outcomes),
         competitorActivity: outcomes?.competitorNotes || '',

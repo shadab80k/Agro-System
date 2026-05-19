@@ -51,7 +51,7 @@ router.get('/:repId', async (req, res) => {
       description: `${inv.sku_name} is ${inv.sku_qty === 0 ? 'Out of Stock' : 'running critically low'} at Retailer ${inv.retailer_id}`,
       retailer_id: inv.retailer_id
     }));
-    
+
     // Add a mock demand spike anomaly just to show variety
     alerts.push({
       type: 'demand_spike',

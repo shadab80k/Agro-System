@@ -1,9 +1,9 @@
 import React, { useEffect, useRef } from 'react';
-import { Animated, ViewStyle, StyleSheet, View } from 'react-native';
+import { Animated, ViewStyle, StyleSheet, View, DimensionValue } from 'react-native';
 
 interface SkeletonLoaderProps {
-  width?: number | string;
-  height?: number | string;
+  width?: DimensionValue;
+  height?: DimensionValue;
   borderRadius?: number;
   style?: ViewStyle;
   isDark?: boolean;

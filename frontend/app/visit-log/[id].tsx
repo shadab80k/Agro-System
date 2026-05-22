@@ -65,7 +65,7 @@ export default function VisitLogScreen() {
 
   if (!entity) {
     return (
-      <View style={[styles.container, isDark ? styles.darkBg : styles.lightBg, styles.centered]}>
+      <View style={[styles.container, isDark ? styles.darkBg : styles.lightBgStark, styles.centered]}>
         <Text style={[isDark ? styles.textLight : styles.textDarkStark]}>Entity not found</Text>
       </View>
     );
